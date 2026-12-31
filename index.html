@@ -2500,7 +2500,7 @@ views.track=()=>{
     const tile=trackerCards()[2+of("tracker").findIndex(([i])=>i===id)];
     tile.querySelectorAll("button").forEach(b=>{if(b.classList.contains("del")||b.textContent==="More"||(b.textContent==="Close"&&b.classList.contains("chip")&&v.style!=="boxes"))b.remove()});
     const nm=[...tile.querySelectorAll("label")].find(l=>l.textContent.trim().startsWith("Name"));
-    if(nm){const box=el("details",{className:"trkset",open:trkSet},el("summary",{textContent:"Settings"}));box.ontoggle=()=>trkSet=box.open;const rest=[];for(let n=nm;n;n=n.nextSibling)rest.push(n);nm.before(box);box.append(...rest)}
+    if(nm){const box=el("details",{className:"trkset",open:trkSet},el("summary",{textContent:"Settings"}));box.ontoggle=()=>trkSet=box.open;const rest=[];for(let n=nm;n;n=n.nextSibling)rest.push(n);nm.before(box);box.append(...rest);const st=[...tile.querySelectorAll("select")].find(s=>s.options[s.selectedIndex]?.textContent.startsWith("Style"));if(st)box.append(st)}
     return [el("div",{className:"trktop"},el("button",{type:"button",className:"back",textContent:"‹ Trackers",onclick:()=>{trackOpen=null;showTips=false;draw();scrollTo(0,0)}})),tile,
       el("button",{type:"button",className:"rmtrk",textContent:"Remove tracker",onclick:()=>removeTracker(id)})];}
   const list=trackList();
