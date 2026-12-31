@@ -1662,7 +1662,7 @@ const views={
       el("h2",{textContent:"Show on Today"}),el("div",{className:"row"},...["tasks","money","calendar","track","lists","pet","quests"].map(n=>{const hide=s.hide||[],b=chip(n==="track"?"trackers":n,()=>{set({hide:hide.includes(n)?hide.filter(x=>x!==n):[...hide,n]});draw()});b.setAttribute("aria-pressed",!hide.includes(n));return b})),
       input("Your name",{value:s.name,placeholder:"For the home screen"},"name"),
       el("h2",{textContent:"Backup"}),chip("Copy backup",copyBackup),
-      (()=>{const t=el("textarea",{placeholder:"Paste a backup here"});return el("div",{className:"row"},t,chip("Restore",()=>restore(t.value)))})()];
+      backupBox()];
   },
   tasks(){
     const today=iso(new Date()),done=v=>v.done,hit=v=>v.days.includes(today);
@@ -1718,6 +1718,18 @@ function recap(){
   const stat=(n,label)=>el("div",{},el("b",{textContent:n}),el("small",{textContent:label}));
   return el("div",{className:"tile"},el("small",{textContent:"Your last 7 days"}),el("div",{className:"stats"},stat("$"+Math.round(tips),"tips"),stat(String(new Set(mine.map(s=>s.date)).size),"days worked"),stat(String(of("todo").filter(([,v])=>v.done&&inWeek(v.doneOn)).length),"to-dos done"),
     stat(String(of("page").filter(([,v])=>inWeek(v.date)&&v.text?.trim()).length),"pages written"),stat(moods.length?["Rough","Meh","Okay","Good","Great"][Math.round(moods.reduce((t,v)=>t+v,0)/moods.length)-1]:"None","usual mood"),stat(String(of("tracker").reduce((t,[,v])=>t+Object.keys(v.log||{}).filter(d=>inWeek(d)&&v.log[d]).length,0)),"tracker check-ins")));
+}
+function backupBox(){
+  const bad=()=>toast("That backup is cut off or incomplete. Copy it again"),go=t=>{try{const b=JSON.parse(t.trim());if(!b.items||!b.shifts)throw 0}catch(e){return bad()}restore(t.trim()).then(()=>toast("Backup restored"))};
+  const box=el("textarea",{placeholder:"Or hold here and tap Paste",rows:2,ariaLabel:"Paste a backup"});
+  box.addEventListener("paste",e=>{const t=e.clipboardData&&e.clipboardData.getData("text");if(!t)return;e.preventDefault();box.blur();go(t)});
+  const file=el("input",{type:"file",accept:".json,.txt,application/json,text/plain",hidden:true});
+  file.onchange=()=>{const f=file.files[0];if(f)f.text().then(go);file.value=""};
+  const paste=async()=>{try{const t=await navigator.clipboard.readText();t?go(t):toast("Nothing copied yet")}catch(e){box.focus();toast("Hold the box and tap Paste")}};
+  const keep=async()=>{const f=new File([JSON.stringify({items,shifts})],"my-stuff-backup.json",{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+    const l=el("a",{href:URL.createObjectURL(f),download:f.name});document.body.append(l);l.click();l.remove()};
+  return el("div",{},el("div",{className:"row"},chip("Paste backup",paste),chip("Open backup file",()=>file.click()),chip("Save backup file",keep)),box,file);
 }
 function copyBackup(){
   const text=JSON.stringify({items,shifts}),done=()=>{store("settings",{...cfg(),backupAt:iso(new Date())});draw();toast("Backup copied. Paste it somewhere safe")};
