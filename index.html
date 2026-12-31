@@ -464,6 +464,16 @@ input[type=checkbox]{accent-color:var(--acc);width:1.2rem;height:1.2rem}input[ty
 .pagebits{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}.pagebits>small{display:none}
 .pagebits .extras{justify-content:center}
 li>.extras{flex-basis:auto;width:auto;margin:0}li>.extras:has(.xitem){flex-basis:100%}
+.tight{gap:3px!important;align-items:flex-end;min-height:178px}.shelf>.slot.spined,.slot.spined.ghost{width:34px}
+.spine{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;width:34px;height:164px;padding:8px 0;margin:0;border:0;border-radius:4px;color:#fff;overflow:hidden;box-shadow:inset 6px 0 7px -4px #0008,inset -6px 0 7px -4px #0006,inset 0 0 0 1px #fff2}
+.slot.spined:nth-child(3n) .spine{height:154px}.slot.spined:nth-child(4n) .spine{height:172px}
+.spine span{writing-mode:vertical-rl;font:600 .75rem Georgia,serif;white-space:nowrap;overflow:hidden;max-height:112px;text-shadow:0 1px 2px #000c}
+.spine i{width:100%;height:26px;flex:none;background-size:cover;background-position:center;margin-top:auto}
+.slot.into .spine{outline:3px solid var(--acc)}
+.shelf>.outspot{display:flex;gap:.6rem;width:auto;min-width:96px;margin-right:10px;align-items:flex-end;justify-content:center;border-radius:10px;border:1px dashed #8886;padding:6px;min-height:164px}
+.outspot>.slot{flex:none;width:96px}.outspot .book{width:96px}.outspot>small{max-width:84px;text-align:center;align-self:center;opacity:.6}.outspot.into{outline:2px dashed var(--acc)}
+.srow .look{margin-left:auto;font-size:.8rem;opacity:.75}b.sname{font-size:1.05rem}
+.bookcolors{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.bookcolors .sw{width:34px;height:34px;min-height:0;border-radius:50%;border:2px solid #fff4;padding:0;margin:0}.bookcolors input{width:44px;height:34px;padding:0}
 </style>
 </head>
 <body>
@@ -1353,21 +1363,37 @@ function renameJournal(id,after=draw){
   menuSheet("Rename journal",[i,act("Save name",save)]);i.focus();i.select();
 }
 function foldStack(st){const l=cfg().shut||[];store("settings",{...cfg(),shut:l.includes(st)?l.filter(x=>x!==st):[...l,st]});draw()}
+function hasShelf(key,st){return (cfg()[key]||[]).includes(st)}
+function flipShelf(st){const l=cfg().spines||[];store("settings",{...cfg(),spines:l.includes(st)?l.filter(x=>x!==st):[...l,st]});draw()}
+function addShelf(){
+  const i=el("input",{placeholder:"Shelf name",maxLength:30,ariaLabel:"Shelf name",enterKeyHint:"done"});
+  const save=()=>{const n=i.value.trim();if(!n)return;i.value="";const l=cfg().shelves||[];if(!l.includes(n))store("settings",{...cfg(),shelves:[...l,n]});i.blur();draw();toast("Shelf added. Drag books onto it")};
+  i.onchange=save;i.onkeydown=e=>{if(e.key==="Enter")i.blur()};
+  menuSheet("New shelf",[i,act("Add shelf",save)]);i.focus();
+}
 function stackName(st,books){
-  const i=el("input",{value:st,className:"sname",ariaLabel:"Stack name, tap to rename",maxLength:30,enterKeyHint:"done"});
+  const spines=hasShelf("spines",st),look=chip(spines?"Show covers":"Show spines",()=>flipShelf(st));look.classList.add("look");
+  if(!st)return el("div",{className:"srow"},el("b",{className:"sname",textContent:"My books"}),look);
+  const i=el("input",{value:st,className:"sname",ariaLabel:"Shelf name, tap to rename",maxLength:30,enterKeyHint:"done"});
   i.onkeydown=e=>{if(e.key==="Enter")i.blur()};
   i.onchange=()=>{const name=i.value.trim();i.blur();if(!name){i.value=st;return}
-    books.forEach(([id])=>store(id,{...items[id],stack:name}));shelfAt[name]=shelfAt[st];if((cfg().shut||[]).includes(st))store("settings",{...cfg(),shut:cfg().shut.map(x=>x===st?name:x)});draw();toast("Stack renamed")};
-  const shut=(cfg().shut||[]).includes(st),b=el("button",{type:"button",className:"twist",textContent:shut?"\u25B8":"\u25BE",ariaLabel:(shut?"Open ":"Close ")+st,onclick:()=>foldStack(st)});b.setAttribute("aria-expanded",!shut);
-  return el("div",{className:"srow"},b,i,el("small",{textContent:books.length+(books.length===1?" book":" books")}));
+    books.forEach(([id])=>store(id,{...items[id],stack:name}));shelfAt[name]=shelfAt[st];
+    const swap=l=>[...new Set((l||[]).map(x=>x===st?name:x))];store("settings",{...cfg(),shelves:swap(cfg().shelves),spines:swap(cfg().spines)});draw();toast("Shelf renamed")};
+  const gone=books.length?"":chip("Remove shelf",()=>{store("settings",{...cfg(),shelves:(cfg().shelves||[]).filter(x=>x!==st)});draw()});
+  return el("div",{className:"srow"},i,el("small",{textContent:books.length+(books.length===1?" book":" books")}),gone||look);
+}
+function spine(v){
+  const b=el("button",{type:"button",className:"spine",ariaLabel:v.name},el("span",{textContent:v.name}));
+  b.style.backgroundColor=v.color;if(v.pic&&!v.nopic){const m=el("i");m.style.backgroundImage=`url("${v.pic}")`;b.append(m)}return b;
 }
 function shelves(){
   const rank=([id,v])=>v.order??+id.slice(1,14),list=of("journal").sort((a,b)=>rank(a)-rank(b));
-  const names=["",...[...new Set(list.map(([,v])=>v.stack).filter(Boolean))].sort()];
-  const clear=()=>document.querySelectorAll(".slot.into,.slot.before,.slot.after,.shelf.into").forEach(x=>x.classList.remove("into","before","after"));
+  const names=["",...[...new Set(list.map(([,v])=>v.stack).filter(Boolean).concat(cfg().shelves||[]))].sort()];
+  const clear=()=>document.querySelectorAll(".slot.into,.slot.before,.slot.after,.shelf.into,.outspot.into").forEach(x=>x.classList.remove("into","before","after"));
   const target=id=>{
     const hit=document.elementFromPoint(px,py),shelf=hit?.closest(".shelf");if(!shelf)return null;
     const slots=[...shelf.querySelectorAll(".slot")].filter(x=>x.dataset.id!==id),over=hit.closest(".slot");
+    const spot=hit.closest(".outspot");if(spot)return{shelf,node:spot,how:"into",out:true};
     if(over&&over.dataset.id!==id){const r=over.getBoundingClientRect(),f=(px-r.left)/r.width;return{shelf,node:over,how:f<.25?"before":f>.75?"after":"into"}}
     const next=slots.find(x=>{const r=x.getBoundingClientRect();return r.left+r.width/2>px});
     return next?{shelf,node:next,how:"before"}:slots.length?{shelf,node:slots.at(-1),how:"after"}:{shelf,node:shelf,how:"into"};
@@ -1375,6 +1401,8 @@ function shelves(){
   const drop=id=>{
     const t=target(id);if(!t)return;
     const other=t.node.dataset.id;let st=t.shelf.dataset.stack;
+    if(t.out){store(id,{...items[id],stack:st,out:true});return}
+    if(t.shelf.classList.contains("tight")){if(items[id].out)store(id,{...items[id],out:false});if(other&&t.how==="into")t.how="after"}
     const ids=list.map(([i])=>i).filter(i=>i!==id);
     if(other&&t.how==="into"){
       if(!st){let n=1;while(names.includes("Stack "+n))n++;st="Stack "+n;store(other,{...items[other],stack:st})}
@@ -1396,7 +1424,7 @@ function shelves(){
       if(e.button)return;dragged=false;from=[e.clientX,e.clientY];px=e.clientX;py=e.clientY;
       wait=setTimeout(()=>{
         const r=s.getBoundingClientRect();off=[px-r.left,py-r.top];busy=true;dragged=true;
-        ghost=s.cloneNode(true);ghost.className="slot ghost";document.body.append(ghost);s.classList.add("gone");
+        ghost=s.cloneNode(true);ghost.className=s.className+" ghost";document.body.append(ghost);s.classList.add("gone");
         try{s.setPointerCapture(e.pointerId)}catch(x){}navigator.vibrate?.(15);move();
         timer=setInterval(()=>{
           if(!s.isConnected)return end(false);
@@ -1411,17 +1439,20 @@ function shelves(){
     s.onpointerup=()=>end(true);s.onpointercancel=()=>end(false);
     s.addEventListener("touchmove",e=>{if(ghost)e.preventDefault()},{passive:false});
     s.oncontextmenu=e=>e.preventDefault();
-    s.querySelector(".book").onclick=e=>{if(!dragged||e.detail===0)openBook(id)};
+    s.querySelector(".book,.spine").onclick=e=>{if(!dragged||e.detail===0)openBook(id)};
   };
   return names.flatMap(st=>{
-    const books=list.filter(([,v])=>(v.stack||"")===st);
-    if(st&&(cfg().shut||[]).includes(st)){const row=el("div",{className:"shelf shut",onclick:()=>foldStack(st)},...books.slice(0,8).map(([,v])=>{const s=el("i");s.style.backgroundColor=v.color;return s}),el("small",{textContent:"Tap to open"}));row.dataset.stack=st;return [stackName(st,books),row]}
-    const row=el("div",{className:"shelf"},...books.map(([id,v])=>{
-      const title=el("small",{className:"title",textContent:v.name,onpointerdown:e=>e.stopPropagation(),onclick:()=>renameJournal(id)});
-      const s=el("div",{className:"slot"},title,cover(v));s.dataset.id=id;movable(s,id);return s}));
+    const books=list.filter(([,v])=>(v.stack||"")===st),spines=hasShelf("spines",st);
+    const slot=([id,v],thin)=>{
+      const title=thin?"":el("small",{className:"title",textContent:v.name,onpointerdown:e=>e.stopPropagation(),onclick:()=>renameJournal(id)});
+      const s=el("div",{className:thin?"slot spined":"slot"},title,thin?spine(v):cover(v));s.dataset.id=id;movable(s,id);return s};
+    const row=el("div",{className:"shelf"+(spines?" tight":"")});
+    if(spines){const out=books.filter(([,v])=>v.out);
+      row.append(el("div",{className:"outspot"},...(out.length?out.map(b=>slot(b)):[el("small",{textContent:"Drag one here to set it out"})])),...books.filter(([,v])=>!v.out).map(b=>slot(b,true)));
+    }else row.append(...books.map(b=>slot(b)));
     row.dataset.stack=st;
-    if(!books.length)row.append(el("small",{textContent:list.length?"Drag a book here to unstack it":"No journals yet"}));
-    return [st?stackName(st,books):"",row];
+    if(!books.length&&!spines)row.append(el("small",{textContent:list.length?"Drag a book here":"No journals yet"}));
+    return [st||books.length?stackName(st,books):"",row];
   });
 }
 const QUOTES=["Small steps still move you forward.","Be proud of how far you have come.","You can do hard things, one table at a time.","Rest is part of the work.","Start where you are and use what you have.","A calm mind handles a full section.","Today is a fresh page.","Kindness is never wasted.","Progress beats perfect.","Your effort counts, even when nobody sees it.","Save a little, smile a little, keep going.","The next shift can be a better one.","Make room for what matters.","You are allowed to begin again.","Little by little, it adds up.","Choose what you can control and let the rest pass.","Good days are built from small good choices.","Dream big, then write down the first step."];
@@ -1610,7 +1641,7 @@ function deskEditor(){
       v.kind==="frame"?photoBtn("Photo",img=>up({ref:add({t:"pimg",img})})):"",chip("Remove",()=>{if(v.kind==="frame"&&v.ref&&!of("deskit").some(([i,x])=>i!==id&&x.ref===v.ref))store(v.ref);store(id);dsel=null;draw()})));
 }
 const wide=k=>k==="lights"||k==="bunting"?{w:220,h:80}:{w:100,h:110};
-function cover(j){const c=el("button",{type:"button",className:"book "+(j.design||"classic"),ariaLabel:j.name});c.style.backgroundColor=j.color;if(j.pic)c.append(photo(j.pic,{...j,shape:"full"}));if(j.art)c.append(el("img",{src:j.art,alt:"",className:"art"}));return c}
+function cover(j){const c=el("button",{type:"button",className:"book "+(j.design||"classic"),ariaLabel:j.name});c.style.backgroundColor=j.color;if(j.pic&&!j.nopic)c.append(photo(j.pic,{...j,shape:"full"}));if(j.art)c.append(el("img",{src:j.art,alt:"",className:"art"}));return c}
 let book=null,at=0,two=false;
 function openBook(id){book=id;at=0;page()}
 function page(dir){
@@ -1628,7 +1659,10 @@ function page(dir){
     const nm=el("input",{value:j.name,maxLength:30,placeholder:"Journal name",ariaLabel:"Journal name"});nm.onchange=()=>{const n=nm.value.trim();if(n)store(jid,{...items[jid],name:n});nm.blur();page()};
     tools.push(el("label",{className:"field"},el("small",{textContent:"Name"}),nm));
     const st=el("input",{value:j.stack||"",placeholder:"None (School, Work...)",ariaLabel:"Stack"});st.onchange=()=>{store(jid,{...items[jid],stack:st.value.trim()});st.blur();page()};
-    tools.push(extras(jid,page),el("label",{className:"field"},el("small",{textContent:"Stack"}),st),chip(j.on?"Take off board":"Put on board",()=>{store(jid,{...items[jid],on:!j.on});page()}),chip("Draw on cover",()=>sketch(300,450,j.art,u=>{store(jid,{...items[jid],art:u});page()})),photoBtn("Cover photo",img=>{store(jid,{...items[jid],pic:img,zoom:1,px:50,py:50});page();adjust(jid,"pic",page)}),...(j.pic?[chip("Adjust photo",()=>adjust(jid,"pic",page))]:[]),pick("Cover",DESIGNS,j.design,x=>{store(jid,{...j,design:x});page()}),pick("Paper",["lined","dots","grid","plain"],j.paper,x=>{store(jid,{...j,paper:x});page()}),del(()=>{of("page",jid).forEach(([i])=>store(i));store(jid);book=null;document.querySelector(".reader").remove()}));
+    {const paintBook=c=>{store(jid,{...items[jid],color:c,nopic:true});page()};const any=el("input",{type:"color",value:j.color||"#3d4f43",ariaLabel:"Any book color"});any.onchange=()=>{const c=any.value;any.blur();paintBook(c)};
+    tools.push(el("small",{textContent:"Book color"}),el("div",{className:"bookcolors"},...["#1d1d1f","#f2ede3","#8e2f35","#b5651d","#3d4f43","#2f5d8a","#5b4a7a","#c2557a"].map(c=>{const b=el("button",{type:"button",className:"sw",ariaLabel:"Book color "+c,onclick:()=>paintBook(c)});b.style.background=c;return b}),any));
+    if(j.pic)tools.push(chip(j.nopic?"Show cover photo":"Hide cover photo",()=>{store(jid,{...items[jid],nopic:!j.nopic});page()}))}
+    tools.push(extras(jid,page),el("label",{className:"field"},el("small",{textContent:"Shelf"}),st),chip(j.on?"Take off board":"Put on board",()=>{store(jid,{...items[jid],on:!j.on});page()}),chip("Draw on cover",()=>sketch(300,450,j.art,u=>{store(jid,{...items[jid],art:u});page()})),photoBtn("Cover photo",img=>{store(jid,{...items[jid],nopic:false,pic:img,zoom:1,px:50,py:50});page();adjust(jid,"pic",page)}),...(j.pic?[chip("Adjust photo",()=>adjust(jid,"pic",page))]:[]),pick("Cover",DESIGNS,j.design,x=>{store(jid,{...j,design:x});page()}),pick("Paper",["lined","dots","grid","plain"],j.paper,x=>{store(jid,{...j,paper:x});page()}),del(()=>{of("page",jid).forEach(([i])=>store(i));store(jid);book=null;document.querySelector(".reader").remove()}));
   }else{
     const build=(p,tools)=>{const [id,v]=p,a=text(v,id,{placeholder:"Start writing"}),sheet=el("div",{className:"leaf "+(v.paper||j.paper)});
     const up=o=>{store(id,{...items[id],text:a.value,...o});page()};
@@ -1833,7 +1867,7 @@ views.home=()=>{
 views.journal=()=>{
   const name=el("input",{placeholder:"Journal title"}),color=el("input",{type:"color",value:"#3d4f43",ariaLabel:"Cover color"});
   let design="classic",paper="lined";
-  return [el("h2",{textContent:"Your library"}),el("small",{textContent:"Tap a book to open it, or its name to rename it. Hold a book to move it, or drop it on another to stack."}),...shelves(),
+  return [el("h2",{textContent:"Your library"}),el("small",{textContent:"Tap a book to open it, or its name to rename it. Hold a book to drag it around."}),...shelves(),chip("Add shelf",addShelf),
     fold("journal","New journal",el("div",{className:"row"},name,color),
     el("div",{className:"row"},pick("Cover",DESIGNS,design,x=>design=x),pick("Paper",["lined","dots","grid","plain"],paper,x=>paper=x)),
     chip("Create",()=>{folds.delete("journal");openBook(add({t:"journal",name:name.value.trim()||"Journal",color:color.value,design,paper}))}))];
