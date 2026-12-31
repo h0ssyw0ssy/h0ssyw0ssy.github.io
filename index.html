@@ -534,7 +534,13 @@ html,body,button{touch-action:manipulation}.board,.month{-webkit-user-select:non
 #tabs{align-items:center}#tabs>button#plustab{flex:0 0 auto;width:3.1rem;height:3.1rem;min-width:3.1rem;border-radius:50%;margin:0 .2rem;padding:0 0 .2rem;justify-content:center;font-size:1.9rem!important;font-weight:400;line-height:1;background:linear-gradient(145deg,color-mix(in srgb,var(--acc),#fff 22%),var(--acc));color:var(--on);box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 45%,transparent)}
 .navback{display:none;position:fixed;inset:0;z-index:5;background:#0007}nav.open+.navback{display:block}
 nav.open button .ic{width:54px;height:54px;border-radius:50%;background:#f5f4f2;color:#1b1b1d;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px #0006}nav.open button{display:flex;flex-direction:column;align-items:center;gap:.35rem;background:none;border:0;box-shadow:none;color:var(--ink);font-size:.78rem}nav.open .addnew .ic{background:var(--acc);color:var(--on);font-size:2rem}nav.open button[aria-pressed=true] .ic{background:var(--acc);color:var(--on)}
-</style>
+.apron{display:grid!important;grid-template-columns:repeat(3,1fr);gap:7px 8px;justify-items:stretch;padding:8px 12px!important;height:auto!important}.apron.n4{grid-template-columns:repeat(2,1fr)}.apron button.drawer{width:100%;height:24px}
+.bxg{display:grid;gap:3px;margin:.6rem 0}.bxg.year{grid-template-columns:1.2rem repeat(12,1fr);align-items:center}.bxg.wk{grid-template-columns:repeat(7,1fr)}.bxg.mo{grid-template-columns:repeat(4,1fr)}
+.bxg button.bx{min-width:0;min-height:0;width:100%;aspect-ratio:1;padding:0;margin:0;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--mut);font-size:.72rem;box-shadow:none}.bxg.year button.bx{border-radius:4px}.bxg button.bx.on{color:#111;border-color:transparent;font-weight:700}.bxg button.bx.now{outline:2px solid var(--ink);outline-offset:0}
+.bxh{font-size:.62rem;color:var(--mut);text-align:center}.bxnav{justify-content:center;align-items:center}
+.bxkey{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}.bxkey button{display:flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);padding:.3rem .65rem;margin:0;font-size:.76rem;min-height:0}.bxkey i{width:14px;height:14px;border-radius:4px}.bxkey button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.bxedit{display:flex;gap:.4rem;align-items:center;margin:.35rem 0}.bxedit input[type=color]{width:44px;flex:none;padding:2px}.bxedit input:not([type=color]){flex:1;min-width:0}
+.desk.many .laid{zoom:.8}.desk.many .laid small{display:none}</style>
 </head>
 <body>
 <main>
@@ -1461,6 +1467,9 @@ function pageThings(id,v,sheet,a){
     else if(s.as==="tracker"){
       const t=items[s.ref],today=iso(new Date()),now=t?.log[today]||0,log=x=>{store(s.ref,{...items[s.ref],log:{...items[s.ref].log,[today]:x}});keep(list());page()};
       if(!t)body=el("small",{textContent:"This tracker was deleted."});
+      else if(t.style==="boxes"){const n=new Date(),Y=n.getFullYear(),k={weeks:Y+"-w"+Math.min(52,Math.floor((n-new Date(Y,0,1))/6048e5)+1),months:Y+"-m"+(n.getMonth()+1),years:"y"+Y,anything:null}[t.span]??(t.span==="anything"?null:today);
+        const keys=t.keys||PLAIN,free=k||"f"+(Array.from({length:t.goal||100},(_,m)=>m+1).find(m=>(t.cells||{})["f"+m]==null)||1);
+        body=el("div",{className:"card"},el("b",{textContent:t.text}),el("small",{textContent:k?(keys[(t.cells||{})[k]]?.n||"Not colored yet"):"Color the next box"}),el("div",{className:"bxkey"},...keys.map((q,m)=>{const d=el("i"),c=el("button",{type:"button",onclick:()=>{store(s.ref,{...items[s.ref],cells:{...items[s.ref].cells,[free]:m}});keep(list());page()}},d,q.n);d.style.background=q.c;c.setAttribute("aria-pressed",!!k&&(t.cells||{})[k]===m);return c})))}
       else{const bar=el("i");bar.style.cssText=`width:${Math.min(100,now/(t.goal||8)*100)}%;background:${t.color}`;
         const amt=el("input",{type:"number",step:"any",placeholder:"Amount",ariaLabel:"Amount"});
         body=el("div",{className:"card"},el("b",{textContent:t.text}),el("small",{textContent:now+" of "+(t.goal||8)+" today"}),el("div",{className:"bar"},bar),
@@ -1793,12 +1802,12 @@ function addDesk(){
 }
 function deskBooks(){
   const list=of("journal"),on=deskOn();
-  menuSheet("Journals on your desk",[el("small",{textContent:list.length?"Swipe and tap. Up to 2.":"Make a journal first."}),bookStrip(list,i=>deskOn().includes(i),(i,paint)=>{const now=deskOn();if(items[i].dr){const{dr,...v}=items[i];store(i,v)}store("settings",{...cfg(),desk:now.includes(i)?now.filter(x=>x!==i):[...now,i].slice(-2)});paint();draw()})]);
+  menuSheet("Journals on your desk",[el("small",{textContent:list.length?"Swipe and tap.":"Make a journal first."}),bookStrip(list,i=>deskOn().includes(i),(i,paint)=>{const now=deskOn();if(items[i].dr){const{dr,...v}=items[i];store(i,v)}store("settings",{...cfg(),desk:now.includes(i)?now.filter(x=>x!==i):[...now,i]});paint();draw()})]);
 }
 function deskLook(){
   const pickColor=(label,key,fallback)=>{const i=el("input",{type:"color",value:cfg()[key]||fallback});i.onchange=()=>{store("settings",{...cfg(),[key]:i.value});draw()};return el("label",{className:"row"},label,i)};
   menuSheet("Desk and board style",[el("small",{textContent:"Desk top"}),el("div",{className:"picker"},...Object.entries(SURFACES).map(([k,bg])=>{const b=el("button",{type:"button",onclick:()=>{store("settings",{...cfg(),wood:k,woodColor:""});draw()}},el("i"),el("small",{textContent:k}));b.firstChild.style.background=bg;return b})),
-    pickColor("Desk color of your own","woodColor","#b98a5a"),pickColor("Board color of your own","boardColor","#b08a62"),pickColor("Board frame color","frame","#6e4a2e"),
+    act("Drawers: "+drawers()+". Change to "+(drawers()===6?4:6),()=>{store("settings",{...cfg(),drawers:drawers()===6?4:6});openDr=null;draw()}),pickColor("Desk color of your own","woodColor","#b98a5a"),pickColor("Board color of your own","boardColor","#b08a62"),pickColor("Board frame color","frame","#6e4a2e"),
     act("Back to the usual colors",()=>{store("settings",{...cfg(),woodColor:"",boardColor:"",frame:"",board:""});draw()})]);
 }
 function starter(){[["lamp",4,6,96],["mug",70,58,62],["succulent",78,8,66],["pencup",36,6,60]].forEach(([kind,x,y,w])=>add({t:"deskit",kind,x,y,w}))}
@@ -1836,8 +1845,9 @@ function bookStrip(list,isOn,pick){
   paint();return row;
 }
 // ---- desk drawers ----
+const drawers=()=>cfg().drawers||6;
 let openDr=null,heldAt=0;
-const drawerAt=()=>[...document.querySelectorAll(".apron .drawer")].findIndex(d=>{const r=d.getBoundingClientRect();return px>r.left-12&&px<r.right+12&&py>r.top-14&&py<r.bottom+24});
+const drawerAt=()=>{let best=-1,far=1e9;document.querySelectorAll(".apron .drawer").forEach((d,i)=>{const r=d.getBoundingClientRect();if(px>r.left-8&&px<r.right+8&&py>r.top-12&&py<r.bottom+16){const k=Math.abs(py-r.top-r.height/2);if(k<far){far=k;best=i}}});return best};
 const hotDrawer=()=>{const n=drawerAt();document.querySelectorAll(".apron .drawer").forEach((d,i)=>d.classList.toggle("hot",i===n));return n};
 function stash(id,n){
   if(items[id].t==="journal")store("settings",{...cfg(),desk:deskOn().filter(i=>i!==id)});
@@ -1845,12 +1855,12 @@ function stash(id,n){
 }
 function unstash(id){
   const{dr,...v}=items[id];
-  if(v.t==="journal"){store(id,v);store("settings",{...cfg(),desk:[...deskOn().filter(i=>i!==id),id].slice(-2)})}
+  if(v.t==="journal"){store(id,v);store("settings",{...cfg(),desk:[...deskOn().filter(i=>i!==id),id]})}
   else store(id,{...v,y:Math.min(v.y,40),z:Date.now()});
 }
 function tray(){
   if(openDr===null)return "";
-  const inside=Object.entries(items).filter(([,v])=>(v.t==="deskit"||v.t==="journal")&&v.dr===openDr+1);
+  const inside=Object.entries(items).filter(([,v])=>(v.t==="deskit"||v.t==="journal")&&(v.dr===openDr+1||(openDr===drawers()-1&&v.dr>drawers())));
   const cells=inside.map(([id,v])=>{const thing=v.t==="journal"?cover(v):deskArt(v);if(v.color&&v.t!=="journal")thing.style.setProperty("--c",v.color);
     const b=el("div",{className:"trayit",role:"button",tabIndex:0,ariaLabel:"Take out "+(v.name||v.kind),onclick:()=>{unstash(id);draw()}},thing);return b});
   return el("div",{className:"tray"},el("small",{textContent:cells.length?"Tap something to take it out":"Empty. Drag something onto this drawer."}),el("div",{className:"strip"},...cells));
@@ -1945,11 +1955,12 @@ function penMenu(id){
 function desk(){
   const s=cfg(),mine=of("deskit").filter(([,v])=>!v.dr).sort((a,b)=>(a[1].z||0)-(b[1].z||0)),wood=s.woodColor||SURFACES[s.wood]||SURFACES.oak;
   if(!s.deskSet&&loaded&&(!icol||got))setTimeout(seedDesk);
-  const top=el("div",{className:"desk"}),face=el("div",{className:"face"}),apron=el("div",{className:"apron"},...[0,1].map(n=>el("button",{type:"button",className:"drawer"+(openDr===n?" open":""),ariaLabel:(n?"Right":"Left")+" drawer",onclick:()=>{openDr=openDr===n?null:n;draw()}})));
-  face.style.background=apron.style.background=wood;top.append(face);
+  const top=el("div",{className:"desk"}),face=el("div",{className:"face"}),apron=el("div",{className:"apron"},...Array.from({length:drawers()},(_,n)=>el("button",{type:"button",className:"drawer"+(openDr===n?" open":""),ariaLabel:"Drawer "+(n+1),onclick:()=>{openDr=openDr===n?null:n;draw()}})));
+  face.style.background=apron.style.background=wood;apron.classList.add("n"+drawers());top.append(face);
   const on=deskOn();
+  if(on.length>3)top.classList.add("many");
   const lay=(c,name,n,key,open)=>{const d=el("div",{className:"laid"},c,el("small",{textContent:name})),at=(cfg().deskPos||{})[key];
-    d.style.cssText=`left:${at?at.x:n?35:12}%;top:${at?at.y:n?31:17}%;rotate:${n?8:-10}deg`;
+    d.style.cssText=`left:${at?at.x:on.length>2?3+n*66/(on.length-1):n?35:12}%;top:${at?at.y:on.length>2?(n%2?44:6):n?31:17}%;rotate:${n%2?8:-10}deg`;
     c.onclick=e=>{if(e.detail===0)open()};
     drag(d,d,(ox,oy,dx,dy,w,hh)=>{d.style.left=Math.max(0,Math.min(top.clientWidth-w,ox+dx))/top.clientWidth*100+"%";d.style.top=Math.max(-40,Math.min(top.clientHeight-hh*.6,oy+dy))/top.clientHeight*100+"%";hotDrawer()},
       moved=>{if(!moved)return open();const n=drawerAt();if(n>=0&&items[key]){stash(key,n);return draw()}store("settings",{...cfg(),deskPos:{...cfg().deskPos,[key]:{x:parseFloat(d.style.left),y:parseFloat(d.style.top)}}});draw()},undefined,items[key]?(x,y)=>bubbles(x,y,[["Open",open],["Rename",()=>renameJournal(key)],["Drawer",()=>{stash(key,0);draw()}],["Remove",()=>{store("settings",{...cfg(),desk:deskOn().filter(i=>i!==key)});draw()}]]):undefined);
@@ -2216,13 +2227,57 @@ views.journal=()=>{
     el("div",{className:"row"},pick("Cover",DESIGNS,design,x=>design=x),pick("Paper",["lined","dots","grid","plain"],paper,x=>paper=x)),
     chip("Create",()=>{folds.delete("journal");openBook(add({t:"journal",name:name.value.trim()||"Journal",color:color.value,design,paper}))}))];
 };
+// ---- color box trackers ----
+const TEMPS=[{n:"Cold",c:"#2f6fe0"},{n:"Kinda cold",c:"#93cbf7"},{n:"Nice",c:"#f7d548"},{n:"Warm",c:"#f5922f"},{n:"Hot",c:"#df3b36"}];
+const MOODS=[{n:"Rough",c:"#8d6fd1"},{n:"Meh",c:"#7f9bb5"},{n:"Okay",c:"#e9c46a"},{n:"Good",c:"#7cc47f"},{n:"Great",c:"#ef7fa6"}];
+const PLAIN=[{n:"Red",c:"#df3b36"},{n:"Orange",c:"#f5922f"},{n:"Yellow",c:"#f7d548"},{n:"Green",c:"#57b36a"},{n:"Blue",c:"#2f6fe0"},{n:"Purple",c:"#8d6fd1"}];
+const SPANS=["days","weeks","months","years","anything"];
+const boxYear={},brush={},boxOpen=new Set();
+const newBoxes=(text,keys,span="days")=>add({t:"tracker",style:"boxes",text,keys,span,cells:{},log:{},goal:100,color:keys[0].c});
+function boxTile(id,v,STYLES){
+  const keys=v.keys||PLAIN,span=v.span||"days",cells=v.cells||{},now=new Date(),y=boxYear[id]??now.getFullYear(),on=brush[id];
+  const up=o=>{store(id,{...items[id],...o});draw()};
+  const paint=(k,i)=>{const c={...items[id].cells};i===null?delete c[k]:c[k]=i;up({cells:c})};
+  const box=(k,label,aria,today)=>{const i=cells[k],b=el("button",{type:"button",className:"bx"+(today?" now":""),textContent:label,ariaLabel:aria+(keys[i]?", "+keys[i].n:"")});b.dataset.k=k;
+    if(keys[i]){b.style.background=keys[i].c;b.classList.add("on")}
+    b.onclick=e=>{if(on!=null&&keys[on])return paint(k,items[id].cells?.[k]===on?null:on);
+      const r=b.getBoundingClientRect();bubbles(r.x+r.width/2,r.y+r.height/2,[...keys.map((q,n)=>[q.n||"Color "+(n+1),()=>paint(k,n)]),["Remove",()=>paint(k,null)]]);
+      [...document.querySelectorAll(".bubbles button")].slice(0,keys.length).forEach((q,n)=>{const dot=q.querySelector("i");dot.innerHTML="";dot.style.background=keys[n].c});
+      const last=document.querySelector(".bubbles button:last-child small");if(last)last.textContent="Clear"};
+    return b};
+  const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  let grid;
+  if(span==="days"){const kids=[el("span"),...M.map(m=>el("span",{className:"bxh",textContent:m[0]}))];
+    for(let d=1;d<=31;d++){kids.push(el("span",{className:"bxh",textContent:String(d)}));
+      for(let m=0;m<12;m++){const day=new Date(y,m,d,12);kids.push(day.getMonth()===m?box(iso(day),"",M[m]+" "+d+" "+y,iso(day)===iso(now)):el("span"))}}
+    grid=el("div",{className:"bxg year"},...kids)}
+  else if(span==="weeks"){const cur=Math.min(52,Math.floor((now-new Date(now.getFullYear(),0,1))/6048e5)+1);
+    grid=el("div",{className:"bxg wk"},...Array.from({length:52},(_,i)=>box(y+"-w"+(i+1),String(i+1),"Week "+(i+1),y===now.getFullYear()&&i+1===cur)))}
+  else if(span==="months")grid=el("div",{className:"bxg mo"},...M.map((m,i)=>box(y+"-m"+(i+1),m,m+" "+y,y===now.getFullYear()&&i===now.getMonth())));
+  else if(span==="years")grid=el("div",{className:"bxg mo"},...Array.from({length:24},(_,i)=>{const yr=now.getFullYear()-12+i+(y-now.getFullYear())*24;return box("y"+yr,String(yr),"Year "+yr,yr===now.getFullYear())}));
+  else grid=el("div",{className:"bxg wk"},...Array.from({length:v.goal||100},(_,i)=>box("f"+(i+1),String(i+1),"Box "+(i+1))));
+  const nav=span==="anything"?el("div",{className:"row"},chip("Add 10 boxes",()=>up({goal:(items[id].goal||100)+10}))):
+    el("div",{className:"row bxnav"},chip("‹",()=>{boxYear[id]=y-1;draw()}),el("b",{textContent:span==="years"?(now.getFullYear()-12+(y-now.getFullYear())*24)+" to "+(now.getFullYear()+11+(y-now.getFullYear())*24):String(y)}),chip("›",()=>{boxYear[id]=y+1;draw()}));
+  const legend=el("div",{className:"bxkey"},...keys.map((q,n)=>{const d=el("i"),b=el("button",{type:"button",onclick:()=>{brush[id]=on===n?null:n;draw()}},d,q.n);d.style.background=q.c;b.setAttribute("aria-pressed",on===n);return b}));
+  const editKeys=()=>keys.map((q,n)=>{const c=el("input",{type:"color",value:q.c,ariaLabel:"Color "+(n+1)}),t=el("input",{value:q.n,maxLength:16,ariaLabel:"Name "+(n+1),placeholder:"Name"});
+    const set=o=>{const k=(items[id].keys||PLAIN).map((x,m)=>m===n?{...x,...o}:x);c.blur();t.blur();up({keys:k,color:k[0].c})};c.onchange=()=>set({c:c.value});t.onchange=()=>set({n:t.value.trim()});
+    return el("div",{className:"bxedit"},c,t,keys.length>1?chip("×",()=>{const cell={};for(const[k,i]of Object.entries(items[id].cells||{}))if(i!==n)cell[k]=i>n?i-1:i;brush[id]=null;up({keys:keys.filter((_,m)=>m!==n),cells:cell})}):"")});
+  const open=boxOpen.has(id);
+  const t=el("div",{className:"tile boxes"},el("div",{className:"head-row"},icon(v.icon||"spark",keys[0].c),el("b",{textContent:v.text})),
+    el("small",{textContent:on!=null&&keys[on]?"Painting "+keys[on].n+". Tap boxes. Tap the color again to stop.":"Tap a box to color it, or pick a color below to paint."}),legend,nav,grid,
+    el("div",{className:"row"},chip(open?"Close":"Colors and layout",()=>{open?boxOpen.delete(id):boxOpen.add(id);draw()})),
+    open?el("div",{},...editKeys(),keys.length<8?el("div",{className:"row"},chip("Add a color",()=>up({keys:[...keys,{n:"New",c:PLAIN[keys.length%6].c}]}))):"",
+      el("div",{className:"row"},pick("Boxes are",SPANS,span,x=>up({span:x})),pick("Style",STYLES,"boxes",x=>up({style:x})),del(()=>store(id)))):"");
+  t.style.borderTop="4px solid "+keys[0].c;return t;
+}
 views.track=()=>{
-  const today=iso(new Date()),STYLES=["ring","bar","dots","number","amount","money","mood","tips"];
+  const today=iso(new Date()),STYLES=["ring","bar","dots","boxes","number","amount","money","mood","tips"];
   const name=el("input",{placeholder:"Water, gym, reading"}),goal=el("input",{type:"number",min:1,value:8,ariaLabel:"Daily goal"}),color=el("input",{type:"color",value:cfg().acc,ariaLabel:"Color"});
   let style="ring";
   const PRE=[["Steps","amount",10000,"#e8743b","steps"],["Water","ring",8,"#2b8fd6","drop"],["Sleep","amount",8,"#6c5ce7","moon"],["Workout","dots",1,"#d64562","bolt"],["Reading","bar",20,"#2f9e74","book"],["Savings","money",50,"#c99a1e","coin"],["Mood","mood",5,"#d65db1","heart"],["Study","bar",60,"#4466cc","clock"],["Tips","tips",1,"#1f8a55","coin"]];
-  return [el("h2",{textContent:"Trackers"}),fold("tracker","New tracker",el("div",{className:"presets"},...PRE.filter(p=>!of("tracker").some(([,v])=>v.text===p[0])).map(([text,style,goal,color,ic])=>{const b=chip(text,()=>add({t:"tracker",text,style,goal,color,icon:ic,log:{}}));b.prepend(icon(ic,color));return b})),el("div",{className:"row"},name,goal,color),el("div",{className:"row"},pick("Style",STYLES,style,x=>style=x),chip("Add tracker",()=>{if(name.value.trim()){const o={t:"tracker",text:name.value.trim(),goal:+goal.value||8,color:color.value,style,log:{}};name.blur();folds.delete("tracker");add(o)}}))),
+  return [el("h2",{textContent:"Trackers"}),fold("tracker","New tracker",el("div",{className:"presets"},...PRE.filter(p=>!of("tracker").some(([,v])=>v.text===p[0])).map(([text,style,goal,color,ic])=>{const b=chip(text,()=>add({t:"tracker",text,style,goal,color,icon:ic,log:{}}));b.prepend(icon(ic,color));return b}),...[["Weather",TEMPS],["Mood colors",MOODS],["Color boxes",PLAIN]].map(([text,keys])=>{const b=chip(text,()=>{folds.delete("tracker");newBoxes(text,keys)});b.prepend(icon("spark",keys[0].c));return b})),el("div",{className:"row"},name,goal,color),el("div",{className:"row"},pick("Style",STYLES,style,x=>style=x),chip("Add tracker",()=>{if(name.value.trim()){const o={t:"tracker",text:name.value.trim(),goal:+goal.value||8,color:color.value,style,log:{}};name.blur();folds.delete("tracker");add(o)}}))),
     ...of("tracker").map(([id,v])=>{
+      if(v.style==="boxes")return boxTile(id,v,STYLES);
       const n=v.log[today]||0,g=v.goal||8,pct=Math.min(100,n/g*100),c=v.color||cfg().acc;
       const step=k=>chip(k>0?"Add":"Undo",()=>set(id,{log:{...v.log,[today]:Math.max(0,n+k)}}));
       let art="";
