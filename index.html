@@ -587,6 +587,50 @@ button.tadd{align-items:center;justify-content:center;border:1.5px dashed color-
 .shelf:not(.shut):has(>:only-child:not(.slot):not(.outspot)){border-bottom-width:0!important;box-shadow:none!important;min-height:36px!important;font-size:.75rem;opacity:.45}
 .tcard .quick{display:flex;align-items:center;justify-content:center}
 .trkset summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;opacity:.65;padding:.7rem}.trkset summary::-webkit-details-marker{display:none}.trkset[open] summary{opacity:1}
+
+/* ---- clean look ---- */
+h1,h2,.big,.hero b,.tchead b,.sname,.tile.paper .head-row b,.banner h1,.spine span{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",var(--font,Nunito),system-ui,sans-serif!important}
+h1{font-size:2rem!important;font-weight:800!important;letter-spacing:-.035em!important;background:none!important;-webkit-text-fill-color:currentColor;color:var(--ink);margin:.4rem 0 .9rem}
+.banner h1{color:#fff!important}.banner.plain h1{color:var(--ink)!important}
+h2{font-size:1.15rem!important;font-weight:750!important;letter-spacing:-.02em!important;margin:1.4rem 0 .6rem!important}
+main{padding:1rem 1rem calc(7rem + env(safe-area-inset-bottom,0px))}
+:root[data-pattern=glow] body::after{opacity:.35}
+.tile,.hero,form.tile{border-radius:24px!important;box-shadow:none!important;border:1px solid color-mix(in srgb,var(--ink) 7%,transparent);backdrop-filter:none}
+.tile:not(.paper){background:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+.tcard{box-shadow:none;border:1px solid color-mix(in srgb,var(--ink) 7%,transparent);border-radius:24px}
+.chip{border:0!important;border-radius:99px;font-weight:650}.chip:not([aria-pressed=true]){background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.go,.add,.chip[aria-pressed=true]{background:var(--btn,var(--acc))!important;color:var(--btnink,var(--on))!important;border-radius:99px;box-shadow:none}
+main input:not([type=color]):not([type=range]):not([type=checkbox]),main select,main textarea:not(.page){border:1px solid transparent;border-radius:16px;background-color:color-mix(in srgb,var(--ink) 7%,transparent)}
+.tile.paper input:not([type=color]){background:#fff!important}
+.deskhint{font-size:.74rem;opacity:.45}
+#tabs{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;border-radius:30px;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent)!important;padding:.4rem .35rem!important;box-shadow:0 10px 30px #0005!important;max-width:30rem;margin:auto}
+#tabs>button#plustab{background:var(--btn,var(--acc))!important;color:var(--btnink,var(--on))!important;box-shadow:none}
+nav.open{bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))!important}
+/* ---- shop ---- */
+.shophead{display:flex;align-items:center;justify-content:space-between}.shophead span{font-weight:800;padding:.45rem .9rem;border-radius:99px;background:var(--btn);color:var(--btnink)}
+.earn{padding:.8rem 1rem!important}.earn summary{font-weight:700;cursor:pointer}.earn[open] summary{margin-bottom:.4rem}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);margin:.8rem 0}
+.seg button{background:none;color:var(--ink);border-radius:99px;padding:.55rem 0;font-weight:700;font-size:.85rem}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.wcell{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.45rem .35rem .55rem;margin:0;min-width:0;border-radius:20px;background:color-mix(in srgb,var(--ink) 6%,var(--bg));color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 7%,transparent);text-align:center}
+.wart{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px}.wart svg{width:88%;height:88%}
+.wart.fill{box-shadow:inset 0 0 0 1px #0003}
+.wcell b{font-size:.76rem;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.wcell small{font-size:.68rem;font-weight:700}.wcell.have small{color:#5fbf86}
+.wcell:not(.have) .wart{opacity:.7}.wcell.hidden .wart{filter:brightness(0) invert(.5);opacity:.3}
+.buyart{width:9rem;margin:0 auto}
+.picker button.locked svg,.picker button.locked i{opacity:.35}.picker button.locked small{font-weight:800}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.pouch{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.15rem;position:relative;padding:1.3rem .3rem .8rem;margin:0;border-radius:18px;color:#fff;background:linear-gradient(160deg,var(--a),var(--z));box-shadow:inset 0 0 0 1px #fff4;overflow:hidden;text-shadow:0 1px 4px #0006;aspect-ratio:.68}
+.pouch::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#ffffff55 0 4px,#00000022 4px 8px)}
+.pouch::after{content:"";position:absolute;inset:-40% 55% -40% 20%;background:#ffffff2e;rotate:24deg}
+.pouch i{font-style:normal;font-weight:900;font-size:3rem;line-height:1;margin:auto}.pouch b{font-size:.82rem}.pouch small{color:#fff;font-weight:700;font-size:.68rem}
+.packbox{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;background:#000d;color:#fff;text-align:center;padding:1rem}
+.pouch.big{width:11rem;flex:none}.pouch.big i{font-size:5rem}.pouch.big b{font-size:1.1rem}
+.pouch.shake{animation:shake .14s linear infinite}@keyframes shake{25%{translate:-7px 0;rotate:-4deg}75%{translate:7px 0;rotate:4deg}}
+.reveal{width:15rem;height:12rem;display:flex;align-items:center;justify-content:center;animation:popin .45s cubic-bezier(.2,1.5,.4,1)}.reveal svg{width:100%;height:100%}@keyframes popin{from{scale:.2;opacity:0}}
+.packbox h2,.packbox p{margin:0;color:#fff}
+.packgo{display:block;width:100%;padding:.9rem;margin:.6rem 0;border:0;font-weight:700}
+.wart.wear svg{scale:1.75;transform-origin:78% 36%}
 </style>
 </head>
 <body>
@@ -719,7 +763,7 @@ const cfg=()=>({t:"set",name:"",bg:"#eee8ff",acc:"#6b46c1",font:"Nunito",r:"14px
 function theme(){
   if(!loaded||!items.settings)return;
   const s=cfg(),light=lum(s.bg)>.18,ink=light?"#1d1a26":"#f6f3ff",root=document.documentElement;
-  const vars={bg:s.bg,acc:s.acc,accink:Math.abs(lum(s.acc)-lum(s.bg))<.2?ink:s.acc,ink,on:lum(s.acc)>.18?"#14121c":"#ffffff",card:`color-mix(in srgb,${s.bg},#fff ${light?60:9}%)`,mut:`color-mix(in srgb,${ink} 72%,${s.bg})`,line:`color-mix(in srgb,${s.acc} 30%,${s.bg})`,bad:light?"#a32f24":"#ff9a8d",font:s.font,r:s.r};
+  const low=Math.abs(lum(s.acc)-lum(s.bg))<.2,vars={btn:low?ink:s.acc,btnink:low?s.bg:lum(s.acc)>.18?"#14121c":"#ffffff",bg:s.bg,acc:s.acc,accink:Math.abs(lum(s.acc)-lum(s.bg))<.2?ink:s.acc,ink,on:lum(s.acc)>.18?"#14121c":"#ffffff",card:`color-mix(in srgb,${s.bg},#fff ${light?60:9}%)`,mut:`color-mix(in srgb,${ink} 72%,${s.bg})`,line:`color-mix(in srgb,${s.acc} 30%,${s.bg})`,bad:light?"#a32f24":"#ff9a8d",font:s.font,r:s.r};
   for(const k in vars)root.style.setProperty("--"+k,vars[k]);
   root.dataset.pattern=s.pattern||"glow";root.style.fontSize=s.size||"16px";document.body&&(document.body.style.fontSize="1rem");
   root.style.colorScheme=light?"light":"dark";
@@ -811,7 +855,7 @@ function editor(){
     ));
 }
 const DESIGNS=["classic","framed","striped","arch","linen"];
-const ICONS={day:"M6 3v3M18 3v3M12 8a4 4 0 100 8 4 4 0 000-8zM12 16v5M5 21h14M4 12h4M16 12h4",web:"M6 7a2 2 0 100-4 2 2 0 000 4zM18 10a2 2 0 100-4 2 2 0 000 4zM10 21a2 2 0 100-4 2 2 0 000 4zM7.7 6l8.4 1.6M6.5 7l3 10M17 10l-5.8 7.4",timer:"M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2M9 2h6",quests:"M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 4 2 5 4 5M17 6h3c0 4-2 5-4 5M12 14v4M8 20h8",stickers:"M5 3h14v12l-6 6H5zM19 15h-6v6M9 9h.1M15 9h.1M9 13q3 2 6 0",pet:"M8 18c0-6 8-6 8 0 0 3-3 2-4 2s-4 1-4-2zM5 11h.1M9 6h.1M15 6h.1M19 11h.1",money:"M3 7h18v11H3zM12 10a2.5 2.5 0 100 5 2.5 2.5 0 000-5z",home:"M4 11l8-7 8 7v9h-5v-6H9v6H4z",board:"M4 4h16v16H4zM8 8h5v5H8zM15 14h2",journal:"M6 3h12v18H6zM9 3v18",track:"M5 20v-7M12 20V5M19 20v-10",calendar:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",tasks:"M4 12l5 5L20 6",lists:"M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1",style:"M12 3a9 9 0 100 18c2 0 1-3 3-3h3c5-6-1-15-6-15zM8 11h.1M12 8h.1",steps:"M8 4c3 0 3 8 0 9s-3-9 0-9zM16 10c3 0 3 8 0 10s-3-10 0-10z",drop:"M12 3c5 7 6 9 6 12a6 6 0 01-12 0c0-3 1-5 6-12z",moon:"M19 15A8 8 0 019 5a8 8 0 1010 10z",bolt:"M13 3L5 13h6l-1 8 9-11h-6z",book:"M12 6C9 4 6 4 4 5v14c2-1 5-1 8 1 3-2 6-2 8-1V5c-2-1-5-1-8 1zM12 6v14",coin:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v10M15 9c-6-3-6 4 0 3s6 6 0 3",heart:"M12 20C-4 10 6-1 12 7c6-8 16 3 0 13z",clock:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2",spark:"M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z",x:"M6 6l12 12M18 6L6 18"};
+const ICONS={day:"M6 3v3M18 3v3M12 8a4 4 0 100 8 4 4 0 000-8zM12 16v5M5 21h14M4 12h4M16 12h4",web:"M6 7a2 2 0 100-4 2 2 0 000 4zM18 10a2 2 0 100-4 2 2 0 000 4zM10 21a2 2 0 100-4 2 2 0 000 4zM7.7 6l8.4 1.6M6.5 7l3 10M17 10l-5.8 7.4",timer:"M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2M9 2h6",quests:"M5 8h14l-1 12H6zM9 10V7a3 3 0 016 0v3",stickers:"M5 3h14v12l-6 6H5zM19 15h-6v6M9 9h.1M15 9h.1M9 13q3 2 6 0",pet:"M8 18c0-6 8-6 8 0 0 3-3 2-4 2s-4 1-4-2zM5 11h.1M9 6h.1M15 6h.1M19 11h.1",money:"M3 7h18v11H3zM12 10a2.5 2.5 0 100 5 2.5 2.5 0 000-5z",home:"M4 11l8-7 8 7v9h-5v-6H9v6H4z",board:"M4 4h16v16H4zM8 8h5v5H8zM15 14h2",journal:"M6 3h12v18H6zM9 3v18",track:"M5 20v-7M12 20V5M19 20v-10",calendar:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",tasks:"M4 12l5 5L20 6",lists:"M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1",style:"M12 3a9 9 0 100 18c2 0 1-3 3-3h3c5-6-1-15-6-15zM8 11h.1M12 8h.1",steps:"M8 4c3 0 3 8 0 9s-3-9 0-9zM16 10c3 0 3 8 0 10s-3-10 0-10z",drop:"M12 3c5 7 6 9 6 12a6 6 0 01-12 0c0-3 1-5 6-12z",moon:"M19 15A8 8 0 019 5a8 8 0 1010 10z",bolt:"M13 3L5 13h6l-1 8 9-11h-6z",book:"M12 6C9 4 6 4 4 5v14c2-1 5-1 8 1 3-2 6-2 8-1V5c-2-1-5-1-8 1zM12 6v14",coin:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v10M15 9c-6-3-6 4 0 3s6 6 0 3",heart:"M12 20C-4 10 6-1 12 7c6-8 16 3 0 13z",clock:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2",spark:"M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z",x:"M6 6l12 12M18 6L6 18"};
 function icon(n,color){const s=el("span",{className:"ic",innerHTML:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[n]||ICONS.spark}"/></svg>`});if(color){s.style.color=color;s.style.background=`color-mix(in srgb,${color} 16%,transparent)`}return s}
 let month=null,picked=null;
 function calendar(){
@@ -1418,10 +1462,10 @@ function pet(){
     Object.assign(el("div",{className:"den"},art),{style:p.den&&ROOMS[p.den]?"background:"+ROOMS[p.den]:""}),
     el("div",{className:"needs"},bar("Feed",stats.food,"food"),bar("Play",stats.fun,"fun"),bar("Pet",stats.love,"love")),
     el("h2",{textContent:"My pets"}),el("div",{className:"presets mypets"},...mine.map(x=>{const b=el("button",{type:"button",ariaLabel:look(p,x).name,onclick:()=>pickPet(x)});b.innerHTML=creature(kindOf(x),look(p,x));b.append(el("small",{textContent:look(p,x).name}));b.setAttribute("aria-pressed",x===id);return b})),
-    fold("petnew","Get another pet",el("small",{textContent:"Pick any animal, even one you already have. All free."}),el("div",{className:"presets petpick"},...KINDS.map(n=>{const b=el("button",{type:"button",ariaLabel:n,onclick:()=>adopt(n)});b.innerHTML=creature(n,look({looks:{}},n))+`<small>${n}</small>`;return b}))),
+    el("button",{type:"button",className:"go packgo",textContent:"Open a mystery pack",onclick:()=>{shopTab="packs";tab="quests";draw();scrollTo(0,0)}}),
     fold("petlook","Make it yours",name,el("div",{className:"inks"},color("Fur","body"),color("Marks","mark"),color("Belly","belly"),color("Eyes","eye")),
-      el("div",{className:"row"},pick("Eye style",["classic","happy","cool","glow","star","sleepy"],L.look,x=>style({look:x})),pick("Aura",["none","glow","sparkles","flames","petals","hearts","bubbles"],L.aura,x=>style({aura:x})),
-        pick("Wearing",["none","bandana","bow","collar","crown","glasses","halo","wings","chain","horns",...SHOP.filter(([a,k])=>a==="wear"&&owns(a,k)).map(x=>x[1])],L.extra,x=>style({extra:x})),
+      el("div",{className:"row"},pick("Eye style",["classic","happy","cool","glow","star","sleepy"],L.look,x=>style({look:x})),pick("Aura",["none",...AURAS.filter(x=>owns("aura",x))],L.aura,x=>style({aura:x})),
+        pick("Wearing",["none",...WEARS().filter(x=>owns("wear",x))],L.extra,x=>style({extra:x})),
         rooms.length?pick("Room",["classic",...rooms],p.den,x=>save({den:x})):"",chip("Reset look",()=>save({looks:{...p.looks,[id]:{name:L.name}}})),
         mine.length>1?del(()=>{const rest=mine.filter(x=>x!==id),looks={...p.looks};delete looks[id];store("pet",{...p,mine:rest,cur:rest[0],kind:kindOf(rest[0]),out:p.out.filter(x=>x!==id),looks})}):"")),
     chip(on?"Take off the board":"Let "+L.name+" walk on the board",()=>save({out:on?p.out.filter(x=>x!==id):[...p.out,id],mine}))];
@@ -1568,27 +1612,84 @@ const SHOP=[["decor","star","Gold star",10],["decor","butterfly","Butterfly",15]
   ["room","meadow","Meadow room",25],["room","night sky","Night sky room",25],["room","blossom","Blossom room",40]];
 const ROOMS={beach:"radial-gradient(circle at 18% 18%,#fff3a8 0 9%,transparent 10%),linear-gradient(#8fd0f2,#d8f2ff 48%,#3aa6c4 48%,#62c4d4 66%,#f0d9a4 66%)",autumn:"radial-gradient(#e8862f 4px,transparent 5px) 0 0/52px 44px,radial-gradient(#c4452f 3px,transparent 4px) 22px 18px/64px 58px,linear-gradient(#ffd9a8,#ffeccf 68%,#8a5a34 68%)",library:"linear-gradient(transparent 68%,#5a3a26 68%),repeating-linear-gradient(transparent 0 46px,#3d2618 46px 52px),repeating-linear-gradient(90deg,#a8434b 0 12px,#d9a441 12px 20px,#3f6b5a 20px 34px,#394d7a 34px 44px)",meadow:"radial-gradient(circle at 80% 18%,#fff7c2 0 9%,transparent 10%),linear-gradient(#9fd4f5,#dff1ff 62%,#8cc56a 62%,#5f9e48)","night sky":"radial-gradient(#fff 1px,transparent 1.6px) 0 0/34px 34px,radial-gradient(circle at 78% 20%,#f6edc4 0 8%,transparent 9%),linear-gradient(#10132e,#2a2f63 68%,#1b1f3a 68%)",blossom:"radial-gradient(#ffb3c9 4px,transparent 5px) 0 0/46px 52px,radial-gradient(#fff0f4 3px,transparent 4px) 20px 24px/58px 46px,linear-gradient(#ffdbe6,#fff0e6 68%,#c99a74 68%)"};
 const game=()=>({pts:0,claimed:{},owned:[],...items.game,t:"game"});
-const owns=()=>true;
+function owns(type,key){return type==="board"&&(!key||key==="cork"||key==="metal")||game().owned.includes(type+":"+key)}
 function quests(){
   const t=iso(new Date()),has=(type,fn)=>of(type).some(([,v])=>fn(v)),madeToday=([id])=>iso(new Date(+id.slice(1,14)))===t;
   return [["hello","Open your app today",5,true],["journal","Write in a journal",15,has("page",v=>v.date===t&&v.text.trim())],["todo","Finish a to-do",10,has("todo",v=>v.done&&v.doneOn===t)],
     ["habit","Check off a habit",10,has("habit",v=>v.days.includes(t))],["track","Log a tracker",10,has("tracker",v=>v.log[t]>0)],["pin","Pin something new to your board",10,onBoard().filter(([,v])=>v.t!=="journal").some(madeToday)],
     ["focus","Finish a focus timer",10,game().focused===t],["mood","Check in how you feel",5,!!items.mood?.log?.[t]],["pet","Feed or play with your pet",10,!!items.pet&&items.pet.xp>0&&iso(new Date(items.pet.at))===t]];
 }
+// ---- shop: mystery packs and unlocks ----
+let shopTab="packs";
+const PRICE=5,AURAS=["glow","sparkles","flames","petals","hearts","bubbles"],WEARS=()=>["bandana","bow","collar","crown","glasses","halo","wings","chain","horns",...SHOP.filter(x=>x[0]==="wear").map(x=>x[1])];
+const PACKS=[["cozy","Cozy pack","#f29bb2","#f7c873",["Cat","Dog","Bunny","Hamster","Pig","Cow","Sheep","Duck","Corgi","Shiba","Frog","Penguin","Koala","Goat","Horse","Parrot","Bird","Capybara"]],
+  ["wild","Wild pack","#3f9e76","#c8e06a",null],["magic","Magic pack","#6d5ae6","#57d3e8",["Dragon","Unicorn","Phoenix","Kitsune","Axolotl"]]];
+const packKinds=p=>p[4]?p[4].filter(k=>DEF[k]):KINDS.filter(k=>!PACKS.some(q=>q[4]?.includes(k)));
+const thing=(type,key)=>type==="decor"?BITS[key]?.[0]||SHOP.find(x=>x[0]==="decor"&&x[1]===key)?.[2]||key[0].toUpperCase()+key.slice(1):SHOP.find(x=>x[0]===type&&x[1]===key)?.[2]||key[0].toUpperCase()+key.slice(1);
+function wareArt(type,key){
+  const a=el("div",{className:"wart"});
+  if(type==="decor")a.innerHTML=DECOR[key];else if(type==="room"){a.classList.add("fill");a.style.background=ROOMS[key]}else if(type==="board"){a.classList.add("fill");a.style.background=BOARDS[key]||"#b08a62"}else if(type==="desk"){a.classList.add("fill");a.style.background=SURFACES[key]}
+  else{const P=getPet(),k=kindOf(curPet(P)),L=look(P,curPet(P));a.classList.add(/wings|cape/.test(key)?"whole":type);a.innerHTML=creature(k,{...L,extra:type==="wear"?key:"none",aura:type==="aura"?key:"none"})}
+  return a;
+}
+function buyAsk(type,key,then){
+  const G=game();
+  menuSheet(thing(type,key),[el("div",{className:"buyart"},wareArt(type,key)),el("small",{textContent:G.pts<PRICE?"You have "+G.pts+" points. Finish a quest in the Shop to earn more.":"You have "+G.pts+" points."}),
+    G.pts<PRICE?"":act("Unlock for "+PRICE+" points",()=>{const g=game();if(g.pts<PRICE)return;store("game",{...g,pts:g.pts-PRICE,owned:[...g.owned,type+":"+key]});toast("Unlocked");draw();then?.()}),act("Not now",()=>{})]);
+}
+function useWare(type,key){
+  const go=t=>{tab=t;draw();scrollTo(0,0)},P=getPet(),wear=o=>{store("pet",{...P,looks:{...P.looks,[curPet(P)]:{...(P.looks||{})[curPet(P)],...o}}});go("pet")};
+  if(type==="decor")return menuSheet(thing(type,key),[el("div",{className:"buyart"},wareArt(type,key)),act("Put on the board",()=>{pin({t:"decor",kind:key,...wide(key)});go("board")}),act("Put on the desk",()=>{put({kind:key,w:key==="lights"||key==="bunting"?160:70});go("board")})]);
+  if(type==="board"){store("settings",{...cfg(),board:key==="cork"?"":key,boardColor:""});go("board")}
+  else if(type==="desk"){store("settings",{...cfg(),wood:key,woodColor:""});go("board")}
+  else if(type==="room"){store("pet",{...P,den:key});go("pet")}
+  else wear(type==="wear"?{extra:key}:{aura:key});
+}
+function ware(type,key){
+  const have=owns(type,key),b=el("button",{type:"button",className:"wcell"+(have?" have":""),onclick:()=>have?useWare(type,key):buyAsk(type,key)},wareArt(type,key),el("b",{textContent:thing(type,key).replace(/ (board|room)$/,"")}),el("small",{textContent:have?"Yours":PRICE+" pts"}));
+  return b;
+}
+const wares=(title,type,keys)=>[el("h2",{textContent:title}),el("div",{className:"wgrid"},...keys.map(k=>ware(type,k)))];
+function openPack(pack){
+  const G=game();if(G.pts<PRICE)return toast("You need "+(PRICE-G.pts)+" more points");
+  const P=getPet(),mine=myPets(P),all=packKinds(pack),fresh=all.filter(k=>!mine.some(m=>kindOf(m)===k)),pool=fresh.length?fresh:all;
+  const kind=pool[Math.floor(Math.random()*pool.length)];let n=1,id=kind;while(mine.includes(id))id=kind+"#"+(++n);
+  store("game",{...G,pts:G.pts-PRICE});store("pet",{...P,mine:[...mine,id],cur:id,kind});
+  const pouch=el("button",{type:"button",className:"pouch big",ariaLabel:"Tear open "+pack[1]},el("i",{textContent:"?"}),el("b",{textContent:pack[1]}));
+  pouch.style.setProperty("--a",pack[2]);pouch.style.setProperty("--z",pack[3]);
+  const hint=el("p",{textContent:"Tap to open"}),box=el("div",{className:"packbox"},pouch,hint);
+  pouch.onclick=()=>{pouch.classList.add("shake");pouch.onclick=null;setTimeout(()=>{
+    const done=go=>{box.remove();if(go){tab="pet"}draw();scrollTo(0,0)};
+    box.replaceChildren(el("div",{className:"reveal",innerHTML:creature(kind,look(getPet(),id),80)}),el("h2",{textContent:kind}),el("p",{textContent:fresh.length?"New creature":"Another one for your family"}),
+      el("div",{className:"row"},chip("Meet it",()=>done(true)),chip("Keep shopping",()=>done(false))));confetti();},700)};
+  document.body.append(box);draw();
+}
+function packShop(){
+  const mine=new Set(myPets(getPet()).map(kindOf));
+  return [el("div",{className:"packs"},...PACKS.map(p=>{const left=packKinds(p).filter(k=>!mine.has(k)).length,b=el("button",{type:"button",className:"pouch",onclick:()=>openPack(p)},el("i",{textContent:"?"}),el("b",{textContent:p[1]}),el("small",{textContent:PRICE+" pts"}),el("small",{textContent:left?left+" new inside":"All found"}));b.style.setProperty("--a",p[2]);b.style.setProperty("--z",p[3]);return b})),
+    el("h2",{textContent:"Creatures "+KINDS.filter(k=>mine.has(k)).length+" of "+KINDS.length}),
+    el("div",{className:"wgrid"},...KINDS.map(k=>{const have=mine.has(k),a=el("div",{className:"wart",innerHTML:creature(k,look({looks:{}},k))});return el("div",{className:"wcell"+(have?" have":" hidden")},a,el("b",{textContent:have?k:"???"}))}))];
+}
 function questView(){
-  const G=game(),t=iso(new Date()),done=G.claimed[t]||[];
-  const claim=(id,n)=>{store("game",{...G,pts:G.pts+n,claimed:{[t]:[...done,id]}});draw();confetti()};
-  const buy=(type,key,cost)=>{if(G.pts<cost)return toast("You need "+(cost-G.pts)+" more points");store("game",{...G,pts:G.pts-cost,owned:[...G.owned,type+":"+key]});draw();toast("Unlocked")};
-  const use=(type,key)=>{if(type==="board"){store("settings",{...cfg(),board:key==="cork"?"":key});tab="board"}else if(type==="decor"){pin({t:"decor",kind:key,...wide(key)});tab="board"}
-    else{const P=getPet();if(type==="room")store("pet",{...P,den:key});else store("pet",{...P,looks:{...P.looks,[curPet(P)]:{...P.looks[curPet(P)],extra:key}}});tab="pet"}draw();scrollTo(0,0)};
-  const item=([type,key,name,cost])=>{const have=true,art=el("div",{className:"thumb"});
-    if(type==="decor")art.innerHTML=DECOR[key];else if(type==="room")art.style.background=ROOMS[key];else if(type==="board")art.style.background=BOARDS[key]||"#b08a62";else{const P=getPet();art.innerHTML=creature(kindOf(curPet(P)),{...look(P,curPet(P)),extra:key})}
-    return el("div",{className:"ware"},art,el("b",{textContent:name}),chip(have?(type==="decor"?"Add to board":"Use"):cost+" points",()=>have?use(type,key):buy(type,key,cost)))};
-  const group=(title,type)=>[el("h2",{textContent:title}),el("div",{className:"wares"},...SHOP.filter(x=>x[0]===type).map(item))];
-  return [el("h1",{textContent:"Quests"}),el("div",{className:"hero"},el("small",{textContent:"Your points"}),el("div",{className:"big",textContent:String(G.pts)}),el("small",{textContent:"New quests every day"})),
-    el("div",{className:"tile list"},...quests().map(([id,name,n,ok])=>el("div",{className:"quest"},el("span",{textContent:name}),el("small",{textContent:"+"+n}),
-      done.includes(id)?el("small",{textContent:"Done"}):ok?el("button",{className:"go",textContent:"Claim",onclick:()=>claim(id,n)}):el("small",{textContent:"Not yet"})))),
-    ...group("Board decor","decor"),...group("Pet outfits","wear"),...group("Pet rooms","room"),...group("Board styles","board")];
+  const G=game(),t=iso(new Date()),done=G.claimed[t]||[],list=quests(),ready=list.filter(([id,,,ok])=>ok&&!done.includes(id));
+  const claim=(id,n)=>{const g=game();store("game",{...g,pts:g.pts+n,claimed:{[t]:[...done,id]}});draw();confetti()};
+  const earn=el("details",{className:"tile earn",open:folds.has("earn")},el("summary",{textContent:ready.length?"Earn points · "+ready.length+" ready to claim":"Earn points"}),
+    ...list.map(([id,name,n,ok])=>el("div",{className:"quest"},el("span",{textContent:name}),el("small",{textContent:"+"+n}),done.includes(id)?el("small",{textContent:"Done"}):ok?el("button",{type:"button",className:"go",textContent:"Claim",onclick:()=>claim(id,n)}):el("small",{textContent:"Not yet"}))));
+  earn.ontoggle=()=>{earn.open?folds.add("earn"):folds.delete("earn")};
+  const tabs=el("div",{className:"seg"},...[["packs","Packs"],["decor","Decor"],["outfits","Outfits"],["places","Places"]].map(([k,n])=>{const b=el("button",{type:"button",textContent:n,onclick:()=>{shopTab=k;draw()}});b.setAttribute("aria-pressed",shopTab===k);return b}));
+  const groups=()=>{const listed=Object.values(CATS).join(" ").split(" "),rest=Object.keys(DECOR).filter(k=>!listed.includes(k)),g={...CATS};if(rest.length)g.More=rest.join(" ");return Object.entries(g).flatMap(([n,s])=>wares(n,"decor",s.split(" ").filter(k=>DECOR[k])))};
+  const body=shopTab==="packs"?packShop():shopTab==="decor"?groups():shopTab==="outfits"?[...wares("Wear","wear",WEARS()),...wares("Auras","aura",AURAS)]
+    :[...wares("Boards","board",["cork",...Object.keys(BOARDS)]),...wares("Desk tops","desk",Object.keys(SURFACES)),...wares("Pet rooms","room",Object.keys(ROOMS))];
+  return [el("div",{className:"shophead"},el("h1",{textContent:"Shop"}),el("span",{textContent:G.pts+" pts"})),earn,tabs,...body];
+}
+function shopKeep(){
+  // whatever is already placed or collected stays theirs
+  const have=new Set(game().owned),add_=(t,k)=>{if(k&&k!=="none"&&k!=="classic")have.add(t+":"+k)};
+  of("deskit").forEach(([,v])=>DECOR[v.kind]&&add_("decor",v.kind));of("decor").forEach(([,v])=>add_("decor",v.kind));
+  of("page").forEach(([,v])=>(v.dec||[]).forEach(x=>x.as==="decor"&&add_("decor",x.kind)));of("extra").forEach(([,v])=>add_("decor",v.thing));
+  const s=cfg(),P=getPet();add_("board",s.board);add_("desk",s.wood||"oak");add_("room",P.den);
+  Object.values(P.looks||{}).forEach(x=>{add_("wear",x.extra);add_("aura",x.aura)});
+  store("game",{...game(),owned:[...have]});store("settings",{...cfg(),shop2:true});
 }
 const PROMPTS=["What made you smile today?","Best moment of your shift?","What are you proud of lately?","What do you want next week to feel like?","Something you want to remember","What drained you, and what filled you up?","Three things you are grateful for","If tomorrow goes great, what happened?"];
 const weekTips=()=>{const m=new Date();m.setDate(m.getDate()-(m.getDay()+6)%7);const s=iso(m);return shifts.filter(x=>x.date>=s&&x.date<=iso(new Date())).reduce((t,x)=>t+net(x),0)};
@@ -1838,7 +1939,7 @@ function decorPicker(title,done,extra=[]){
   const label=k=>BITS[k]?.[0]||SHOP.find(x=>x[1]===k)?.[2]||k;
   const show=c=>{decorCat=c;
     [...tabs.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===c));
-    grid.replaceChildren(...groups[c].split(" ").filter(k=>DECOR[k]).map(k=>{const b=el("button",{type:"button",ariaLabel:label(k),onclick:()=>done(k)});b.innerHTML=DECOR[k]+`<small>${label(k)}</small>`;return b}))};
+    grid.replaceChildren(...groups[c].split(" ").filter(k=>DECOR[k]).map(k=>{const have=owns("decor",k),b=el("button",{type:"button",className:have?"":"locked",ariaLabel:label(k),onclick:()=>have?done(k):setTimeout(()=>buyAsk("decor",k,()=>done(k)))});b.innerHTML=DECOR[k]+`<small>${have?label(k):PRICE+" pts"}</small>`;return b}))};
   tabs.append(...Object.keys(groups).map(c=>el("button",{type:"button",textContent:c,onclick:e=>{e.stopPropagation();show(c)}})));
   show(groups[decorCat]?decorCat:"Desk");
   menuSheet(title,[tabs,grid,extra.length?el("div",{className:"sheetacts"},...extra):""]);
@@ -1866,7 +1967,8 @@ function deskBooks(){
 }
 function deskLook(){
   const pickColor=(label,key,fallback)=>{const i=el("input",{type:"color",value:cfg()[key]||fallback});i.onchange=()=>{store("settings",{...cfg(),[key]:i.value});draw()};return el("label",{className:"row"},label,i)};
-  menuSheet("Desk and board style",[el("small",{textContent:"Desk top"}),el("div",{className:"picker"},...Object.entries(SURFACES).map(([k,bg])=>{const b=el("button",{type:"button",onclick:()=>{store("settings",{...cfg(),wood:k,woodColor:""});draw()}},el("i"),el("small",{textContent:k}));b.firstChild.style.background=bg;return b})),
+  menuSheet("Desk and board style",[el("small",{textContent:"Desk top"}),el("div",{className:"picker"},...Object.entries(SURFACES).filter(([k])=>owns("desk",k)||(cfg().wood||"oak")===k).map(([k,bg])=>{const b=el("button",{type:"button",onclick:()=>{store("settings",{...cfg(),wood:k,woodColor:""});draw()}},el("i"),el("small",{textContent:k}));b.firstChild.style.background=bg;return b})),
+    act("More styles in the shop",()=>{shopTab="places";tab="quests";draw();scrollTo(0,0)}),
     act("Drawers: "+drawers()+". Change to "+(drawers()===6?4:6),()=>{store("settings",{...cfg(),drawers:drawers()===6?4:6});openDr=null;draw()}),pickColor("Desk color of your own","woodColor","#b98a5a"),pickColor("Board color of your own","boardColor","#b08a62"),pickColor("Board frame color","frame","#6e4a2e"),
     act("Back to the usual colors",()=>{store("settings",{...cfg(),woodColor:"",boardColor:"",frame:"",board:""});draw()})]);
 }
@@ -2006,7 +2108,7 @@ function eatClick(){addEventListener("pointerup",()=>{const f=e=>{e.stopPropagat
 // ---- board looks ----
 const LOOKS=[["","Cork"],["metal","Metal"],["gunmetal","Dark metal"],["linen","Linen"],["denim","Denim"],["felt","Berry felt"],["chalkboard","Chalkboard"]];
 function boardPick(){
-  menuSheet("Board",[el("div",{className:"picker"},...LOOKS.filter(([k])=>!k||k==="metal"||k==="gunmetal"||owns("board",k)).map(([k,name])=>{const i=el("i"),b=el("button",{type:"button",onclick:()=>{store("settings",{...cfg(),board:k,boardColor:"",frame:""});draw()}},i,el("small",{textContent:name}));i.style.background=BOARDS[k]||"#b08a62";return b}))]);
+  menuSheet("Board",[el("div",{className:"picker"},...LOOKS.filter(([k])=>!k||owns("board",k)||cfg().board===k).map(([k,name])=>{const i=el("i"),b=el("button",{type:"button",onclick:()=>{store("settings",{...cfg(),board:k,boardColor:"",frame:""});draw()}},i,el("small",{textContent:name}));i.style.background=BOARDS[k]||"#b08a62";return b}))]);
 }
 function penMenu(id){
 
@@ -2036,7 +2138,7 @@ function desk(){
     top.append(d)});
   holdOn(face,(x,y)=>bubbles(x,y,[["Decor",addDesk],["Journals",deskBooks],["Style",deskLook],["Note",()=>put({kind:"memo",text:"",w:84})]]));
   return el("div",{className:"deskarea"},top,apron,tray(),el("div",{className:"legs"},el("i"),el("i")),
-    el("div",{className:"row deskbar"},of("deskit").length?"":chip("Starter desk",()=>{starter();draw()})),
+    el("div",{className:"row deskbar"},""),
     el("small",{className:"deskhint",textContent:"Tap a drawer to open it. Double tap the desk to add. Hold for options."}),
     deskEditor());
 }
@@ -2128,7 +2230,7 @@ function jump(t,key,s){tab=t;if(s)sect=s;folds.add(key);sel=null;draw();document
 function plus(){
   if(tab==="board"){
     const off=of("journal").filter(([,v])=>!v.on);
-    return menuSheet("Add to board",[act("Note",()=>quickNote()),act("Idea",()=>quickNote({t:"idea",text:"",color:"#ffffff"})),photoBtn("Photo",img=>pin({t:"photo",img})),act("Sticker",()=>chooseSticker(x=>pin({t:"sticker-on",...x,w:110,h:110}))),act("Tape",()=>pin({t:"decal",color:"#d9c2ff",pin:"flat"})),act("Decor",()=>decorPicker("Decor for your board",k=>pin({t:"decor",kind:k,w:100,h:110}),SHOP.filter(([a,k])=>a==="decor"&&owns(a,k)&&!BITS[k]).map(([,k,name])=>act(name,()=>pin({t:"decor",kind:k,...wide(k)}))))),off.length?act("Journal",()=>setTimeout(()=>menuSheet("Which journal?",[bookStrip(off,()=>false,i=>{set(i,{on:true,x:.4,y:40});document.querySelector(".menusheet")?.remove()})]))):""]);
+    return menuSheet("Add to board",[act("Note",()=>quickNote()),act("Idea",()=>quickNote({t:"idea",text:"",color:"#ffffff"})),photoBtn("Photo",img=>pin({t:"photo",img})),act("Sticker",()=>chooseSticker(x=>pin({t:"sticker-on",...x,w:110,h:110}))),act("Tape",()=>pin({t:"decal",color:"#d9c2ff",pin:"flat"})),act("Decor",()=>decorPicker("Decor for your board",k=>pin({t:"decor",kind:k,w:100,h:110}),[].map(([,k,name])=>act(name,()=>pin({t:"decor",kind:k,...wide(k)}))))),off.length?act("Journal",()=>setTimeout(()=>menuSheet("Which journal?",[bookStrip(off,()=>false,i=>{set(i,{on:true,x:.4,y:40});document.querySelector(".menusheet")?.remove()})]))):""]);
   }
   menuSheet("Add",[act("Note",()=>quickNote()),act("Shift and tips",()=>jump("money","shift","Work")),act("Money spent or earned",()=>jump("money","txn","Overview")),act("To-do",()=>{tab="tasks";draw();document.querySelector("#v-tasks input")?.focus()}),act("Calendar plan",()=>planSheet(iso(new Date()))),act("Countdown",()=>jump("home","count"))]);
 }
@@ -2272,7 +2374,7 @@ views.home=()=>{
     focus:()=>text({text:(s.focus||"").trim()},"none",{placeholder:"What matters today?",className:"focus",onchange:e=>store("settings",{...cfg(),focus:e.target.value})}),
     todos:()=>{const open=of("todo").filter(([,v])=>!v.done);return el("div",{className:"tile"},el("small",{textContent:open.length?"To-dos":"Nothing left to do"}),open.length?checks(open.slice(0,3),v=>v.done,(id,v,on)=>store(id,{...v,done:on,doneOn:on?today:""})):"",adder("Add a to-do",v=>add({t:"todo",text:v,done:false})))},
     tips:()=>week,mood:()=>mood,prompt:()=>prompt,search,
-    links:()=>el("div",{className:"tile list"},row("day","My day","Steps and places"),row("web","Web",of("dot").length+" dots".replace(/^1 dots$/,"1 dot")),row("tasks","To-dos",of("todo").filter(([,v])=>!v.done).length+" left"),row("money","Money this month",money(left)),row("calendar","Calendar",soon[0]?soon[0][1].text:"Nothing yet"),row("track","Trackers",of("tracker").length+" going"),row("lists","Lists",of("list").length+" saved"),row("pet","Your pet",getPet().name),row("quests","Quests",game().pts+" points")),
+    links:()=>el("div",{className:"tile list"},row("day","My day","Steps and places"),row("web","Web",of("dot").length+" dots".replace(/^1 dots$/,"1 dot")),row("tasks","To-dos",of("todo").filter(([,v])=>!v.done).length+" left"),row("money","Money this month",money(left)),row("calendar","Calendar",soon[0]?soon[0][1].text:"Nothing yet"),row("track","Trackers",of("tracker").length+" going"),row("lists","Lists",of("list").length+" saved"),row("pet","Your pet",getPet().name),row("quests","Shop",game().pts+" points")),
     soon:()=>el("div",{},...soon.map(([,v])=>{const t=el("div",{className:"tile"},el("b",{textContent:v.text}),el("small",{textContent:day(v.date).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+" "+t12(v.time)}));t.style.borderLeft="6px solid "+v.color;return t})),
     counts:()=>el("div",{},...of("count").map(([id,v])=>{const n=Math.round((day(v.date)-day(today))/864e5);return el("div",{className:"tile"},el("b",{textContent:n>0?n+(n===1?" day":" days"):n===0?"Today":"Passed"}),el("small",{textContent:v.text+" "}),del(()=>store(id)))}),
       fold("count","New countdown",el("div",{className:"row"},what,when,chip("Add",()=>{if(what.value.trim()&&when.value){const o={t:"count",text:what.value.trim(),date:when.value};what.blur();folds.delete("count");add(o)}}))))};
@@ -2651,7 +2753,7 @@ function myDay(){
 views.web=web;views.day=myDay;
 const BAR=["home","board","journal","money"];
 function barEditor(){
-  const names={home:"Today",day:"My day",board:"Board",web:"Web",journal:"Journals",money:"Money",track:"Trackers",calendar:"Calendar",tasks:"Tasks",lists:"Lists",pet:"Pet",quests:"Quests",stickers:"Stickers",timer:"Focus",style:"Style"},now=cfg().bar||BAR;
+  const names={home:"Today",day:"My day",board:"Board",web:"Web",journal:"Journals",money:"Money",track:"Trackers",calendar:"Calendar",tasks:"Tasks",lists:"Lists",pet:"Pet",quests:"Shop",stickers:"Stickers",timer:"Focus",style:"Style"},now=cfg().bar||BAR;
   return [el("h2",{textContent:"Bottom bar"}),el("small",{textContent:"Pick up to 6. They line up in the order you tap them."}),el("div",{className:"row"},...Object.entries(names).map(([n,label])=>{const b=chip(label,()=>{const next=now.includes(n)?now.filter(x=>x!==n):[...now,n];if(next.length>6)return toast("Take one off first");if(!next.length)return;store("settings",{...cfg(),bar:next});draw()});b.setAttribute("aria-pressed",now.includes(n));return b}))];
 }
 document.addEventListener("focusin",e=>{if(e.target.matches('input:not([type=file]):not([type=color]):not([type=range]):not([type=checkbox]),textarea'))e.target.closest(".sheet")?.classList.add("typing")});
@@ -2661,9 +2763,10 @@ function draw(){
   const same=shown===tab,keep=scrollY,sides=()=>[...document.querySelectorAll("main .presets,main .row")].filter(x=>x.offsetParent),was=same?sides().map(x=>x.scrollLeft):[];
   document.querySelectorAll("#v-journal .shelf").forEach(r=>{if(r.offsetParent)shelfAt[r.dataset.stack]=r.scrollLeft});shown=tab;
   theme();
+  if(!cfg().shop2&&loaded&&(!icol||got))setTimeout(()=>{if(!cfg().shop2){shopKeep();draw()}});
   if(loaded)of("tracker").forEach(([i,v])=>{const n={"Color boxes":"Year in color","Mood colors":"Mood"}[v.text];if(n&&v.style==="boxes")store(i,{...v,text:n})});
   if(!cfg().picfix&&loaded&&(!icol||got))setTimeout(()=>{if(!cfg().picfix){of("journal").forEach(([i,v])=>{if(v.pic&&v.nopic)store(i,{...v,nopic:false,tint:true})});store("settings",{...cfg(),picfix:true});draw()}});
-  const NAMES={timer:"Focus",home:"Today",day:"My day",board:"Board",web:"Web",journal:"Journals",money:"Money",track:"Trackers",calendar:"Calendar",tasks:"Tasks",lists:"Lists",pet:"Pet",quests:"Quests",stickers:"Stickers",style:"Style"},MAIN=(cfg().bar||BAR).filter(n=>NAMES[n]);
+  const NAMES={timer:"Focus",home:"Today",day:"My day",board:"Board",web:"Web",journal:"Journals",money:"Money",track:"Trackers",calendar:"Calendar",tasks:"Tasks",lists:"Lists",pet:"Pet",quests:"Shop",stickers:"Stickers",style:"Style"},MAIN=(cfg().bar||BAR).filter(n=>NAMES[n]);
   const go=n=>{tab=n;sel=null;trackOpen=null;if(n==="track")showTips=false;$("nav").classList.remove("open");draw();scrollTo(0,0)};
   const item=(n,name,on,fn)=>{const b=el("button",{textContent:name,onclick:fn});b.setAttribute("aria-pressed",on);b.prepend(icon(n));return b};
   $("nav").replaceChildren(...Object.keys(NAMES).filter(n=>!MAIN.includes(n)).map(n=>item(n,NAMES[n],n===tab,()=>go(n))));
