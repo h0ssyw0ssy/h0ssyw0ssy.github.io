@@ -558,6 +558,10 @@ li.held{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}li.
 .hgrid button.hc{min-width:0;min-height:0;width:100%;height:1.45rem;padding:0;margin:0;border:1px solid #00000040;border-radius:3px;background:#fff;font-size:.85rem;font-weight:800;box-shadow:none;line-height:1}.hgrid .hc.yes{color:#1f7a3d;background:#e3f3e6}.hgrid .hc.no{color:#c22f2f;background:#fbe6e6}.hgrid .hc.now{outline:2px solid #2a2622}.bxh.total{font-weight:800;font-size:.72rem}
 svg.gr{width:100%;height:auto;margin:.5rem 0;touch-action:manipulation;cursor:pointer}svg.gr text{font-size:9px;fill:#6f675e}svg.gr .gl{stroke:#00000024;stroke-width:1}svg.gr .gline{fill:none;stroke-width:2;stroke-linejoin:round}
 .fav{display:flex;align-items:center;gap:.5rem;margin:.3rem 0}.fav span{width:5.8rem;flex:none;font:600 .85rem Georgia,serif}.fav input{flex:1;min-width:0}
+.spine.noname{justify-content:flex-end}.spine.noname i{height:calc(100% + 16px);margin:-8px 0}
+.trycolor{overflow:auto}.trybook{display:flex;gap:1.4rem;align-items:flex-end;justify-content:center;margin:1rem 0}.trybook .book{width:150px;pointer-events:none}.trybook .spine{flex:none;pointer-events:none}
+.trydots{display:grid;grid-template-columns:repeat(5,44px);gap:.6rem;justify-content:center;margin:.6rem 0}.trydots button{width:44px;height:44px;border-radius:50%;padding:0;margin:0;border:2px solid #fff3}.trydots button[aria-pressed=true]{border-color:#fff;box-shadow:inset 0 0 0 3px #1b1816}
+.anyrow{display:flex;gap:.6rem;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -1623,8 +1627,21 @@ function stackName(st,books){
   const gone=books.length?"":chip("Remove shelf",()=>{store("settings",{...cfg(),shelves:(cfg().shelves||[]).filter(x=>x!==st)});draw()});
   return el("div",{className:"srow"},i,el("small",{textContent:books.length+(books.length===1?" book":" books")}),gone||look);
 }
+// ---- try a book color before keeping it ----
+function bookColorSheet(id,after=draw){
+  const j=items[id];if(!j)return;
+  let color=j.color||"#3d4f43";
+  const COL=["#1d1d1f","#4a4a4f","#9a9ca3","#f2ede3","#8e2f35","#df3b36","#b5651d","#f5922f","#d9b23c","#3d4f43","#57b36a","#23938b","#2f5d8a","#2f6fe0","#93cbf7","#5b4a7a","#8d6fd1","#c2557a","#f2a7c0","#6b4a32"];
+  const view=el("div",{className:"trybook"});
+  const show=()=>{const v={...j,color,tint:true};view.replaceChildren(cover(v),spine(v));[...view.children].forEach(x=>x.tabIndex=-1);[...dots.children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===color))};
+  const any=el("input",{type:"color",value:color,ariaLabel:"Any book color"});any.oninput=any.onchange=()=>{color=any.value;show()};
+  const dots=el("div",{className:"trydots"},...COL.map(c=>{const b=el("button",{type:"button",ariaLabel:"Book color "+c,onclick:()=>{color=c;show()}});b.style.background=c;b.dataset.c=c;return b}));
+  const box=el("div",{className:"reader studio crop trycolor"},el("div",{className:"row"},chip("Cancel",()=>box.remove()),el("b",{textContent:"Book color"}),chip("Save",()=>{box.remove();store(id,{...items[id],color,tint:true});after()})),
+    view,el("small",{textContent:"Try any color. Nothing changes until you tap Save."}),dots,el("label",{className:"anyrow"},el("span",{textContent:"Any color"}),any));
+  document.body.append(box);show();
+}
 function spine(v){
-  const b=el("button",{type:"button",className:"spine",ariaLabel:v.name},el("span",{textContent:v.name}));
+  const b=el("button",{type:"button",className:"spine"+(v.noname?" noname":""),ariaLabel:v.name},v.noname?"":el("span",{textContent:v.name}));
   b.style.backgroundColor=v.color;if(v.pic&&!v.nopic){const m=el("i");m.style.backgroundImage=`url("${v.pic}")`;b.append(m)}return b;
 }
 function shelves(){
@@ -1895,7 +1912,7 @@ function pinMenu(id,x,y,v){
 }
 function shelfMenu(id,x,y){
   const v=items[id];
-  bubbles(x,y,[["Open",()=>openBook(id)],["Rename",()=>renameJournal(id)],["Color",()=>{openBook(id);[...document.querySelectorAll(".reader .row .chip")].find(b=>b.textContent==="Options")?.click()}],
+  bubbles(x,y,[["Open",()=>openBook(id)],["Rename",()=>renameJournal(id)],["Color",()=>bookColorSheet(id)],
     ["Board",()=>{store(id,{...items[id],on:!v.on});toast(v.on?"Taken off the board":"Put on the board");draw()}],["Drawer",()=>{stash(id,0);draw()}]]);
 }
 // ---- double tap (or hold empty space) to add ----
@@ -2032,8 +2049,7 @@ function page(dir){
     const nm=el("input",{value:j.name,maxLength:30,placeholder:"Journal name",ariaLabel:"Journal name"});nm.onchange=()=>{const n=nm.value.trim();if(n)store(jid,{...items[jid],name:n});nm.blur();page()};
     tools.push(el("label",{className:"field"},el("small",{textContent:"Name"}),nm));
     const st=el("input",{value:j.stack||"",placeholder:"None (School, Work...)",ariaLabel:"Stack"});st.onchange=()=>{store(jid,{...items[jid],stack:st.value.trim()});st.blur();page()};
-    {const paintBook=c=>{store(jid,{...items[jid],color:c,tint:true});page()};const any=el("input",{type:"color",value:j.color||"#3d4f43",ariaLabel:"Any book color"});any.onchange=()=>{const c=any.value;any.blur();paintBook(c)};
-    tools.push(el("small",{textContent:"Book color"}),el("div",{className:"bookcolors"},...["#1d1d1f","#f2ede3","#8e2f35","#b5651d","#3d4f43","#2f5d8a","#5b4a7a","#c2557a"].map(c=>{const b=el("button",{type:"button",className:"sw",ariaLabel:"Book color "+c,onclick:()=>paintBook(c)});b.style.background=c;return b}),any));
+    {tools.push(chip("Book color",()=>bookColorSheet(jid,page)),chip(j.noname?"Show name on spine":"Hide name on spine",()=>{store(jid,{...items[jid],noname:!j.noname});toast(j.noname?"Name is back on the spine":"Name hidden on the spine");page()}));
     if(j.pic)tools.push(chip(j.nopic?"Show cover photo":"Hide cover photo",()=>{store(jid,{...items[jid],nopic:!j.nopic});page()}))}
     tools.push(extras(jid,page),el("label",{className:"field"},el("small",{textContent:"Shelf"}),st),chip(j.on?"Take off board":"Put on board",()=>{store(jid,{...items[jid],on:!j.on});page()}),chip("Draw on cover",()=>sketch(300,450,j.art,u=>{store(jid,{...items[jid],art:u});page()})),photoBtn("Cover photo",img=>{store(jid,{...items[jid],nopic:false,pic:img,zoom:1,px:50,py:50});page();adjust(jid,"pic",page)}),...(j.pic?[chip("Adjust photo",()=>adjust(jid,"pic",page))]:[]),pick("Cover",DESIGNS,j.design,x=>{store(jid,{...j,design:x});page()}),pick("Paper",["lined","dots","grid","plain"],j.paper,x=>{store(jid,{...j,paper:x});page()}),del(()=>{of("page",jid).forEach(([i])=>store(i));store(jid);book=null;document.querySelector(".reader").remove()}));
   }else{
