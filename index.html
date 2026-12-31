@@ -661,6 +661,15 @@ nav.open{bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))!important}
 .releasebtn{display:block;margin:.6rem auto 0;background:none;border:0;color:var(--mut);font-weight:700;font-size:.85rem;padding:.5rem 1rem}
 .farewell .goes{width:14rem;height:14rem;animation:goaway 2.6s ease-in forwards}.farewell .goes svg{width:100%;height:100%;overflow:visible}@keyframes goaway{30%{transform:translateY(-8px)}100%{transform:translateY(-55vh) scale(.35);opacity:0;filter:brightness(2.4)}}
 .farewell i{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px #bcd8ff;opacity:0;animation:mote 1.8s ease-out forwards}@keyframes mote{30%{opacity:1}100%{opacity:0;translate:0 -90px}}
+.pethead{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.pethead .pgroups{margin:0;flex:none;gap:2px;padding:3px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent)}.pethead .pgroups button:not([aria-pressed=true]){background:none}
+.yard{position:relative;overflow:hidden;border-radius:26px;margin:.5rem 0;background:radial-gradient(circle at 82% 7%,#fff6c4 0 26px,#fff6c455 27px 44px,transparent 45px),linear-gradient(#8fc9f0,#d9efff 90px,#9fcf78 90px,#5d9a48)}
+.pcell.roamer,.pcell.perch{display:flex;flex-direction:column;align-items:center;margin:0;padding:0;border:0;background:none;box-shadow:none;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:var(--ink)}
+.pcell .part{display:block;position:relative}.pcell .part svg{width:100%;height:100%;overflow:visible}.pcell b{font-size:.7rem;padding:.12rem .55rem;border-radius:99px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pcell.roamer{position:absolute;width:33.33%;animation:potter 9s ease-in-out var(--d) infinite}.yard.per2 .roamer{width:50%}.roamer .part{width:100px;height:104px}.yard.per2 .roamer .part{width:128px;height:132px}@keyframes potter{25%{translate:7px -2px}50%{translate:0 0}75%{translate:-7px -2px}}
+.roamer b{background:#000a;color:#fff}.roamer[aria-pressed=true] b{background:#fff;color:#141218}.roamer[aria-pressed=true] .part::before{content:"";position:absolute;left:12%;right:12%;bottom:0;height:16px;border-radius:50%;background:#fff9;box-shadow:0 0 16px 8px #fff7}
+.pshelves h3{margin:.9rem 0 .2rem;font-size:.85rem;opacity:.65}.pshelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;position:relative;padding:.4rem .3rem 0;margin-bottom:2.1rem;border-bottom:9px solid #7a5636;border-radius:0 0 5px 5px;box-shadow:0 12px 16px -8px #000b}
+.perch .part{width:100%;height:100px;margin-bottom:-4px}.perch b{position:absolute;top:calc(100% + 12px)}.pcell.perch{position:relative}.perch[aria-pressed=true] b{background:var(--btn);color:var(--btnink)}
+@media(prefers-reduced-motion:reduce){.pcell.roamer{animation:none}}
 </style>
 </head>
 <body>
@@ -1653,12 +1662,9 @@ function quests(){
     ["focus","Finish a focus timer",10,game().focused===t],["mood","Check in how you feel",5,!!items.mood?.log?.[t]],["pet","Feed or play with your pet",10,!!items.pet&&items.pet.xp>0&&iso(new Date(items.pet.at))===t]];
 }
 // ---- my pets: grouped picture grid ----
-let petGroup="all";
 function petShelf(p,mine,id){
   const favs=(p.favs||[]).filter(x=>mine.includes(x)),type=x=>kindOf(x)==="Original"?"ones":BEAST[kindOf(x)]?"monsters":"animals";
-  const groups=[["all","All"],["fav","Favorites"],["animals","Animals"],["monsters","Monsters"],["ones","One of a kind"]].map(([k,n])=>[k,n,k==="all"?mine:k==="fav"?favs:mine.filter(x=>type(x)===k)]).filter(([k,,l])=>k==="all"||l.length);
-  if(!groups.some(([k])=>k===petGroup))petGroup="all";
-  const list=groups.find(([k])=>k===petGroup)[2],ordered=[...list].sort((a,b)=>favs.includes(b)-favs.includes(a));
+  const ordered=[...mine].sort((a,b)=>favs.includes(b)-favs.includes(a)),view=cfg().petView==="shelves"?"shelves":"yard";
   const save=o=>{store("pet",{...getPet(),mine:myPets(getPet()),...o});draw()};
   const select=x=>{petAct.next=null;save({cur:x,kind:kindOf(x)});scrollTo(0,0)};
   const options=(x,cx,cy)=>{const out=p.out.includes(x),fav=favs.includes(x),name=look(p,x).name;
@@ -1668,17 +1674,26 @@ function petShelf(p,mine,id){
       ["On desk",()=>{put({kind:"animal",animal:x,w:96});dsel=null;tab="board";draw()}],
       ...(mine.length>1?[["Release",()=>releaseAsk(x)]]:[])]);
   };
-  const card=x=>{
-    const L=look(p,x),b=el("button",{type:"button",className:"wcell have pcell",ariaLabel:L.name},el("div",{className:"wart",innerHTML:creature(kindOf(x),L)}),el("b",{textContent:L.name}),el("small",{textContent:p.out.includes(x)?"On board":kindOf(x)==="Original"?"One of a kind":kindOf(x)}));
-    b.setAttribute("aria-pressed",x===id);if(favs.includes(x))b.append(el("i",{className:"star",textContent:"★"}));
+  const pet_=(x,cls)=>{
+    const L=look(p,x),b=el("button",{type:"button",className:cls+" pcell",ariaLabel:L.name},el("span",{className:"part",innerHTML:creature(kindOf(x),L)}),el("b",{textContent:(favs.includes(x)?"★ ":"")+L.name}));
+    b.setAttribute("aria-pressed",x===id);
     let t,at,held=false;const off=()=>clearTimeout(t);
     b.addEventListener("pointerdown",e=>{held=false;at=[e.clientX,e.clientY];t=setTimeout(()=>{held=true;eatClick();options(x,...at)},450)});
     b.addEventListener("pointermove",e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>8)off()});
     ["pointerup","pointercancel","pointerleave"].forEach(k=>b.addEventListener(k,off));
-    b.oncontextmenu=e=>e.preventDefault();b.onclick=()=>{if(!held)select(x)};return b;
+    b.oncontextmenu=e=>e.preventDefault();b.onclick=()=>{if(held)return;const y=scrollY;petAct.next=null;save({cur:x,kind:kindOf(x)});scrollTo(0,y)};return b;
   };
-  const chips=el("div",{className:"pgroups"},...(groups.length>1?groups:[]).map(([k,n,l])=>{const b=el("button",{type:"button",textContent:n+" "+l.length,onclick:()=>{petGroup=k;draw()}});b.setAttribute("aria-pressed",petGroup===k);return b}));
-  return el("div",{},mine.length>1?el("button",{type:"button",className:"releasebtn",textContent:"Release "+look(p,id).name,onclick:()=>releaseAsk(id)}):"",el("h2",{textContent:"My pets"}),chips,el("div",{className:"wgrid"},...ordered.map(card)),el("small",{className:"deskhint",textContent:"Tap to choose. Hold to favorite, rename, place or release."}));
+  const yard=()=>{
+    const per=ordered.length<=4?2:3,rows=Math.ceil(ordered.length/per),gap=ordered.length<=4?132:104,box=el("div",{className:"yard per"+per});
+    box.style.height=Math.max(280,rows*gap+150)+"px";if(p.den&&ROOMS[p.den])box.style.background=ROOMS[p.den];
+    ordered.forEach((x,i)=>{const r=Math.floor(i/per),n=Math.min(per,ordered.length-r*per),c=i%per,b=pet_(x,"roamer"),w=100/per;
+      b.style.left=(100-n*w)/2+c*w+(r%2&&n===per?(c-1)*1.5:0)+"%";b.style.bottom=12+(rows-1-r)*gap+(c%2?14:0)+"px";b.style.zIndex=r+1;b.style.setProperty("--d",-(i*1.37%5)+"s");box.append(b)});
+    return box;
+  };
+  const shelves=()=>el("div",{className:"pshelves"},...[["animals","Animals"],["monsters","Monsters"],["ones","One of a kind"]].flatMap(([k,n])=>{const list=ordered.filter(x=>type(x)===k);if(!list.length)return [];
+    return [el("h3",{textContent:n}),...Array.from({length:Math.ceil(list.length/3)},(_,r)=>el("div",{className:"pshelf"},...list.slice(r*3,r*3+3).map(x=>pet_(x,"perch"))))]}));
+  const toggle=el("div",{className:"pgroups"},...[["yard","Yard"],["shelves","Shelves"]].map(([k,n])=>{const b=el("button",{type:"button",textContent:n,onclick:()=>{const y=scrollY;store("settings",{...cfg(),petView:k});draw();scrollTo(0,y)}});b.setAttribute("aria-pressed",view===k);return b}));
+  return el("div",{},mine.length>1?el("button",{type:"button",className:"releasebtn",textContent:"Release "+look(p,id).name,onclick:()=>releaseAsk(id)}):"",el("div",{className:"pethead"},el("h2",{textContent:"My pets"}),toggle),view==="yard"?yard():shelves(),el("small",{className:"deskhint",textContent:"Tap to choose. Hold to favorite, rename, place or release."}));
 }
 const BACK=2;
 function releaseAsk(x){
