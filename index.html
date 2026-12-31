@@ -670,6 +670,7 @@ nav.open{bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))!important}
 .pshelves h3{margin:.9rem 0 .2rem;font-size:.85rem;opacity:.65}.pshelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;position:relative;padding:.4rem .3rem 0;margin-bottom:2.1rem;border-bottom:9px solid #7a5636;border-radius:0 0 5px 5px;box-shadow:0 12px 16px -8px #000b}
 .perch .part{width:100%;height:100px;margin-bottom:-4px}.perch b{position:absolute;top:calc(100% + 12px)}.pcell.perch{position:relative}.perch[aria-pressed=true] b{background:var(--btn);color:var(--btnink)}
 @media(prefers-reduced-motion:reduce){.pcell.roamer{animation:none}}
+.petacts{display:flex;gap:.6rem;margin:.6rem 0}.petacts button,.petacts .releasebtn{flex:1;display:block;margin:0;padding:.7rem;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font-weight:700;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -995,7 +996,7 @@ const KINDS=Object.keys(DEF),SWATCH=["#e8842c","#f6f3ec","#262330","#c98f52","#8
 let uidN=0;
 const getPet=()=>({name:"Tiger",food:70,fun:70,love:70,xp:0,at:Date.now(),kind:"Tiger",out:["Tiger"],looks:{},...items.pet,t:"pet"});
 const kindOf=id=>String(id).split("#")[0];
-function look(p,id){const kind=kindOf(id),[body,mark,belly,eye]=DEF[kind],n=String(id).split("#")[1];return {seed:n,name:id==="Tiger"?p.name:kind==="Original"?genName(n):kind+(n?" "+n:""),body,mark,belly,eye,extra:"none",...(p.looks||{})[id]}}
+function look(p,id){const kind=kindOf(id),[body,mark,belly,eye]=DEF[kind],n=String(id).split("#")[1];return {seed:n,name:id==="Tiger"?p.name:ONES.includes(kind)?genName(n):variety(kind,n)?.name||kind+(n?" "+n:""),body,mark,belly,eye,extra:"none",...(v=>{if(!v)return {};const {name,...c}=v;return c})(variety(kind,n)),...(p.looks||{})[id]}}
 const myPets=p=>[...new Set(p.mine||[p.kind,...p.out,...Object.keys(p.looks||{})])].filter(id=>DEF[kindOf(id)]);
 const curPet=p=>{const l=myPets(p);return l.includes(p.cur)?p.cur:l.includes(p.kind)?p.kind:l[0]||"Tiger"};
 // lifelike side-view animals
@@ -1487,7 +1488,7 @@ Object.assign(FORM,{Horse:mkForm({L:100,H:46,G:64,T:12,nx:20,ny:34,r:17,m:26,md:
   Cheetah:mkForm({L:100,H:36,G:58,T:9,nx:14,ny:18,r:15,m:10,md:11,ear:"round",es:.6,mk:"dots"}),
   "Brown bear":mkForm({L:100,H:66,G:32,T:21,nx:12,ny:-2,r:25,m:18,md:18,ear:"round",es:.9,tail:"stub",mk:"bear"}),
   "Polar bear":mkForm({L:110,H:62,G:36,T:20,nx:22,ny:6,r:21,m:20,md:16,ear:"round",es:.8,tail:"stub",mk:"bear"})});
-const FLYERS=/^(Dragon|Bird|Owl|Phoenix|Parrot)$/;
+const FLYERS=/^(Dragon|Bird|Owl|Phoenix|Parrot|Skyling|Wisp)$/;
 function pet(){
   const p=getPet(),mine=myPets(p),id=curPet(p),kind=kindOf(id),L=look(p,id),hrs=(Date.now()-p.at)/36e5,now=n=>Math.round(Math.max(0,p[n]-hrs*3)),stats={food:now("food"),fun:now("fun"),love:now("love")},mood=(stats.food+stats.fun+stats.love)/3;
   const save=o=>{store("pet",{...p,...o});draw()},style=o=>save({looks:{...p.looks,[id]:{...(p.looks||{})[id],...o}}});
@@ -1503,14 +1504,14 @@ function pet(){
   return [el("h1",{textContent:L.name}),el("small",{textContent:"Level "+(1+Math.floor(p.xp/50))+", "+(mood>65?"happy":mood>35?"doing okay":"needs you")}),
     Object.assign(el("div",{className:"den"},art),{style:p.den&&ROOMS[p.den]?"background:"+ROOMS[p.den]:""}),
     el("div",{className:"needs"},bar("Feed",stats.food,"food"),bar("Play",stats.fun,"fun"),bar("Pet",stats.love,"love")),
-    petShelf(p,mine,id),
-    el("button",{type:"button",className:"go packgo",textContent:"Open a mystery pack",onclick:()=>{shopTab="packs";tab="quests";draw();scrollTo(0,0)}}),
+    el("div",{className:"petacts"},el("button",{type:"button",textContent:on?"Take off board":"Put on board",onclick:()=>save({out:on?p.out.filter(x=>x!==id):[...p.out,id],mine})}),mine.length>1?el("button",{type:"button",className:"releasebtn",textContent:"Release",ariaLabel:"Release "+L.name,onclick:()=>releaseAsk(id)}):""),
     fold("petlook","Make it yours",name,el("div",{className:"inks"},color("Fur","body"),color("Marks","mark"),color("Belly","belly"),color("Eyes","eye")),
       el("div",{className:"row"},pick("Eye style",["classic","happy","cool","glow","star","sleepy"],L.look,x=>style({look:x})),pick("Aura",["none",...AURAS.filter(x=>owns("aura",x))],L.aura,x=>style({aura:x})),
         pick("Wearing",["none",...WEARS().filter(x=>owns("wear",x))],L.extra,x=>style({extra:x})),
         rooms.length?pick("Room",["classic",...rooms],p.den,x=>save({den:x})):"",chip("Reset look",()=>save({looks:{...p.looks,[id]:{name:L.name}}})),
         "")),
-    chip(on?"Take off the board":"Let "+L.name+" walk on the board",()=>save({out:on?p.out.filter(x=>x!==id):[...p.out,id],mine}))];
+    petShelf(p,mine,id),
+    el("button",{type:"button",className:"go packgo",textContent:"Open a mystery pack",onclick:()=>{shopTab="packs";tab="quests";draw();scrollTo(0,0)}})];
 }
 // ---- picture-tile menus ----
 const TILE={"Note":["M5 4h14v11l-5 5H5zM19 15h-5v5M8 9h8M8 13h4","#e9a23b"],"Idea":["M9 18h6M10 21h4M12 3a6 6 0 00-3 11v1h6v-1a6 6 0 00-3-11z","#d9b23c"],"Photo":["M4 6h16v13H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.1","#3f9e76"],
@@ -1663,7 +1664,7 @@ function quests(){
 }
 // ---- my pets: grouped picture grid ----
 function petShelf(p,mine,id){
-  const favs=(p.favs||[]).filter(x=>mine.includes(x)),type=x=>kindOf(x)==="Original"?"ones":BEAST[kindOf(x)]?"monsters":"animals";
+  const favs=(p.favs||[]).filter(x=>mine.includes(x)),type=x=>ONES.includes(kindOf(x))?"ones":BEAST[kindOf(x)]?"monsters":"animals";
   const ordered=[...mine].sort((a,b)=>favs.includes(b)-favs.includes(a)),view=cfg().petView==="shelves"?"shelves":"yard";
   const save=o=>{store("pet",{...getPet(),mine:myPets(getPet()),...o});draw()};
   const select=x=>{petAct.next=null;save({cur:x,kind:kindOf(x)});scrollTo(0,0)};
@@ -1693,7 +1694,7 @@ function petShelf(p,mine,id){
   const shelves=()=>el("div",{className:"pshelves"},...[["animals","Animals"],["monsters","Monsters"],["ones","One of a kind"]].flatMap(([k,n])=>{const list=ordered.filter(x=>type(x)===k);if(!list.length)return [];
     return [el("h3",{textContent:n}),...Array.from({length:Math.ceil(list.length/3)},(_,r)=>el("div",{className:"pshelf"},...list.slice(r*3,r*3+3).map(x=>pet_(x,"perch"))))]}));
   const toggle=el("div",{className:"pgroups"},...[["yard","Yard"],["shelves","Shelves"]].map(([k,n])=>{const b=el("button",{type:"button",textContent:n,onclick:()=>{const y=scrollY;store("settings",{...cfg(),petView:k});draw();scrollTo(0,y)}});b.setAttribute("aria-pressed",view===k);return b}));
-  return el("div",{},mine.length>1?el("button",{type:"button",className:"releasebtn",textContent:"Release "+look(p,id).name,onclick:()=>releaseAsk(id)}):"",el("div",{className:"pethead"},el("h2",{textContent:"My pets"}),toggle),view==="yard"?yard():shelves(),el("small",{className:"deskhint",textContent:"Tap to choose. Hold to favorite, rename, place or release."}));
+  return el("div",{},el("div",{className:"pethead"},el("h2",{textContent:"My pets"}),toggle),view==="yard"?yard():shelves(),el("small",{className:"deskhint",textContent:"Tap to choose. Hold to favorite, rename, place or release."}));
 }
 const BACK=2;
 function releaseAsk(x){
@@ -1710,7 +1711,7 @@ function release(x){
 // ---- shop: mystery packs and unlocks ----
 let shopTab="packs";
 const PRICE=5,AURAS=["glow","sparkles","flames","petals","hearts","bubbles","snow","music","lightning","leaves","stars","rainbow"],WEARS=()=>["bandana","bow","collar","crown","glasses","halo","wings","chain","horns",...SHOP.filter(x=>x[0]==="wear").map(x=>x[1]),"top hat","cowboy hat","beanie","bunny ears","cat ears","witch hat","pirate hat","antlers","tiara","santa hat","mask","monocle","mustache","necktie","medal","backpack"];
-const PACKS=[["animal","Animal pack","#3f9e76","#c8e06a",()=>ANIMALS()],["monster","Monster pack","#4a2a78","#d0486a",()=>MONSTERS],["creature","Creature pack","#2f6fe0","#5ee0d0",()=>["Original"]]];
+const PACKS=[["animal","Animal pack","#3f9e76","#c8e06a",()=>ANIMALS()],["monster","Monster pack","#4a2a78","#d0486a",()=>MONSTERS],["creature","Creature pack","#2f6fe0","#5ee0d0",()=>ONES]];
 const packKinds=p=>p[4]();
 const thing=(type,key)=>type==="decor"?BITS[key]?.[0]||SHOP.find(x=>x[0]==="decor"&&x[1]===key)?.[2]||key[0].toUpperCase()+key.slice(1):SHOP.find(x=>x[0]===type&&x[1]===key)?.[2]||key[0].toUpperCase()+key.slice(1);
 function wareArt(type,key){
@@ -1741,23 +1742,23 @@ function openPack(pack){
   const G=game();if(G.pts<PRICE)return toast("You need "+(PRICE-G.pts)+" more points");
   const P=getPet(),mine=myPets(P),all=packKinds(pack),fresh=all.filter(k=>!mine.some(m=>kindOf(m)===k)),pool=fresh.length?fresh:all;
   const kind=pool[Math.floor(Math.random()*pool.length)];let n=1,id=kind;
-  if(kind==="Original")do{id="Original#"+(1+Math.floor(Math.random()*4e9))}while(mine.includes(id));else while(mine.includes(id))id=kind+"#"+(++n);
+  do{id=kind+"#"+(1001+Math.floor(Math.random()*4e9))}while(mine.includes(id));
   store("game",{...G,pts:G.pts-PRICE});store("pet",{...P,mine:[...mine,id],cur:id,kind});
   const pouch=el("button",{type:"button",className:"pouch big",ariaLabel:"Tear open "+pack[1]},el("i",{textContent:"?"}),el("b",{textContent:pack[1]}));
   pouch.style.setProperty("--a",pack[2]);pouch.style.setProperty("--z",pack[3]);
   const hint=el("p",{textContent:"Tap to open"}),box=el("div",{className:"packbox"},pouch,hint);
   pouch.onclick=()=>{pouch.classList.add("shake");pouch.onclick=null;setTimeout(()=>{
     const done=go=>{box.remove();if(go){tab="pet"}draw();scrollTo(0,0)};
-    box.replaceChildren(el("div",{className:"reveal",innerHTML:creature(kind,look(getPet(),id),80)}),el("h2",{textContent:look(getPet(),id).name}),el("p",{textContent:kind==="Original"?"One of a kind. Nobody drew this one before you.":fresh.length?"New to your collection":"Another one for your family"}),
+    box.replaceChildren(el("div",{className:"reveal",innerHTML:creature(kind,look(getPet(),id),80)}),el("h2",{textContent:look(getPet(),id).name}),el("p",{textContent:ONES.includes(kind)?"One of a kind. Nobody drew this one before you.":fresh.length?"New to your collection":"Another one for your family"}),
       el("div",{className:"row"},chip("Meet it",()=>done(true)),chip("Keep shopping",()=>done(false))));confetti();},700)};
   document.body.append(box);draw();
 }
 function packShop(){
-  const P=getPet(),all=myPets(P),mine=new Set(all.map(kindOf)),made=all.filter(i=>kindOf(i)==="Original");
+  const P=getPet(),all=myPets(P),mine=new Set(all.map(kindOf)),made=all.filter(i=>ONES.includes(kindOf(i)));
   const meet=i=>{store("pet",{...getPet(),cur:i,kind:kindOf(i),mine:myPets(getPet())});tab="pet";draw();scrollTo(0,0)};
   const set=(title,list)=>[el("h2",{textContent:title+" "+list.filter(k=>mine.has(k)).length+" of "+list.length}),el("div",{className:"wgrid"},...list.map(k=>{const have=mine.has(k),a=el("div",{className:"wart",innerHTML:creature(k,look({looks:{}},k))});return el("button",{type:"button",className:"wcell"+(have?" have":" hidden"),onclick:()=>have?meet(all.find(i=>kindOf(i)===k)):toast("Find it in a mystery pack")},a,el("b",{textContent:have?k:"???"}))}))];
-  return [el("div",{className:"packs"},...PACKS.map(p=>{const list=packKinds(p),left=list.filter(k=>!mine.has(k)).length,b=el("button",{type:"button",className:"pouch",onclick:()=>openPack(p)},el("i",{textContent:"?"}),el("b",{textContent:p[1]}),el("small",{textContent:PRICE+" pts"}),el("small",{textContent:p[0]==="creature"?"Always unique":left?left+" new inside":"All found"}));b.style.setProperty("--a",p[2]);b.style.setProperty("--z",p[3]);return b})),
-    ...(made.length?[el("h2",{textContent:"Your one of a kinds"}),el("div",{className:"wgrid"},...made.map(i=>el("button",{type:"button",className:"wcell have",onclick:()=>meet(i)},el("div",{className:"wart",innerHTML:creature("Original",look(P,i))}),el("b",{textContent:look(P,i).name}))))]:[]),
+  return [el("div",{className:"packs"},...PACKS.map(p=>{const list=packKinds(p),left=list.filter(k=>!mine.has(k)).length,b=el("button",{type:"button",className:"pouch",onclick:()=>openPack(p)},el("i",{textContent:"?"}),el("b",{textContent:p[1]}),el("small",{textContent:PRICE+" pts"}),el("small",{textContent:p[0]==="creature"?"Always unique":left?left+" new inside":"New varieties"}));b.style.setProperty("--a",p[2]);b.style.setProperty("--z",p[3]);return b})),
+    ...(made.length?[el("h2",{textContent:"Your one of a kinds"}),el("div",{className:"wgrid"},...made.map(i=>el("button",{type:"button",className:"wcell have",onclick:()=>meet(i)},el("div",{className:"wart",innerHTML:creature(kindOf(i),look(P,i))}),el("b",{textContent:look(P,i).name}))))]:[]),
     ...set("Monsters",MONSTERS),...set("Animals",ANIMALS())];
 }
 function questView(){
@@ -2029,8 +2030,15 @@ const BEAST={Vampire:["#f1dfe3","#1f1a2b","#a11f3a","#e0334a"],Frankenstein:["#8
   Slime:["#6fe0c4","#2fae9c","#d8fff4","#173b4a"],Goblin:["#8cc152","#4f7a2a","#8a5a34","#ff7a1f"],Mermaid:["#f0c4a8","#e0507a","#2fb6b0","#2f6fb0"],Gargoyle:["#9aa0ab","#5f6572","#c3c8d0","#ff5a3c"],
   Dragon:["#4fae8a","#6d4fc0","#ffe3a0","#ffb31f"],Phoenix:["#f0582f","#ffb01f","#ffe58a","#3a1a10"],Original:["#888888","#555555","#dddddd","#222222"]};
 Object.assign(DEF,BEAST);
-const MONSTERS=Object.keys(BEAST).filter(k=>k!=="Original");
-MONSTERS.forEach(k=>{if(!KINDS.includes(k))KINDS.push(k);HABITS[k]="idle3 walk3 turn2 hop2 sit2 sleep1 pounce1"});HABITS.Original=HABITS.Vampire;
+const ONES=["Original","Serpent","Skyling","Stag","Wisp","Sprite"];
+ONES.forEach(k=>BEAST[k]=BEAST.Original);Object.assign(DEF,BEAST);
+const MONSTERS=Object.keys(BEAST).filter(k=>!ONES.includes(k));
+const blend=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,"0")).join("");
+const TONES=[["Snow","#f4f6fb",.7],["Midnight","#171a30",.62],["Golden","#e8b23a",.6],["Silver","#aab3c5",.68],["Rose","#e58aa6",.55],["Ocean","#2f7fb8",.6],["Forest","#3f7d54",.55],["Ember","#d9532f",.55],["Violet","#7b55c9",.6],["Cocoa","#6b4433",.55],["Mint","#79d6b4",.55],["Storm","#56627a",.6],["Sunset","#f08a5d",.55],["Frost","#a8dcef",.62]];
+function variety(kind,n){if(!(+n>1000)||ONES.includes(kind))return null;let h=2166136261;for(const c of kind+n)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;const r=rng(h);r();r();
+  const any=()=>TONES[Math.floor(r()*TONES.length)],t=any(),u=any(),base=(typeof NATURAL!=="undefined"&&NATURAL[kind])||DEF[kind],k=.85+r()*.3;
+  return {name:t[0]+" "+kind,body:blend(base[0],t[1],Math.min(.82,t[2]*k)),mark:blend(base[1],u[1],u[2]*.75),belly:blend(base[2],u[1],u[2]*.45),eye:hsl(r()*360,.75,.5)}}
+MONSTERS.forEach(k=>{if(!KINDS.includes(k))KINDS.push(k);HABITS[k]="idle3 walk3 turn2 hop2 sit2 sleep1 pounce1"});ONES.forEach(k=>HABITS[k]=HABITS.Vampire);
 const ANIMALS=()=>KINDS.filter(k=>!BEAST[k]);
 function rng(seed){let a=(+seed||1)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
 function genName(seed){const r=rng(seed),p=l=>{const a=l.split(" ");return a[Math.floor(r()*a.length)]};return p("Ae Vel Ny Sol Ith Cael Or Ser Kael Lyr Tha Mor Eli Zeph Ash Vor Ira Nox Eir Sy")+p("ara ion wyn ora eth iel ryn is ael ira on une ix arith os ya")}
@@ -2078,7 +2086,7 @@ function monArt(kind,L,mood=70){
   const id="m"+(++uidN),defs=[],seen={},base=DEF[kind];
   const G=c=>{if(!seen[c]){seen[c]=id+"g"+defs.length;defs.push(`<radialGradient id="${seen[c]}" cx=".36" cy=".26" r=".9"><stop offset="0" stop-color="${mix(c,.34)}"/><stop offset=".52" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,-.3)}"/></radialGradient>`)}return `url(#${seen[c]})`};
   let B=L.body,M=L.mark,W=L.belly,E=L.eye,R=null;
-  if(kind==="Original"){R=rng(L.seed);const h=R()*360,h2=(h+40+R()*120)%360;
+  if(ONES.includes(kind)){R=rng(L.seed);const h=R()*360,h2=(h+40+R()*120)%360;
     if(L.body===base[0])B=hsl(h,.55+R()*.3,.55+R()*.15);if(L.mark===base[1])M=hsl(h2,.6,.45);if(L.belly===base[2])W=hsl(h,.6,.87);if(L.eye===base[3])E=hsl((h+170)%360,.7,.35)}
   const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`,S=(d,c,w,x="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
   const O=(x,y,rx,ry,f,x2="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${x2}/>`,both=s=>s+`<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
@@ -2095,7 +2103,103 @@ function monArt(kind,L,mood=70){
   const torso=c=>P("M76 122Q100 112 124 122C134 140 136 164 134 176Q100 192 66 176C64 164 66 140 76 122Z",G(c));
   const headD="M100 34C136 34 153 56 153 82C153 110 131 128 100 128S47 110 47 82C47 56 64 34 100 34Z",head=c=>P(headD,G(c));
   let back="",body="",face="",A={hx:100,top:36,r:44,ex:80,e2x:120,ey:84,nx:100,ny:128,bx:100,by:140},float=false;
+  const myth=()=>{
+    const pickN=n=>Math.floor(R()*n),head_=pickN(3),horn=pickN(6),ears=pickN(3),tails=[1,1,2,3][pickN(4)],tailKind=pickN(3),wing=pickN(4),mane=pickN(3),mark=pickN(4);
+    const PAL=[["#23264a","#141632","#9aa6ff","#6ff3ff"],["#ece6d8","#c9a95a","#fff8e8","#d99a1e"],["#2b1d24","#120c10","#b3344a","#ff5a4a"],["#c9dcea","#6d93b8","#f4fbff","#2fc4ff"],["#1f4a43","#0f2a27","#8fd9b0","#d8ff6a"],["#4a2f66","#27183d","#d7a9f0","#ff8ce8"],["#7a3a24","#3d1b12","#ffb45c","#ffd93f"],["#1d5573","#0c2c40","#7fe0e8","#b6fff2"],["#6b6f7c","#363a45","#e3e6ee","#c58cff"],["#b98a9c","#7a4a63","#fde7ee","#7affc9"]];
+    const pal=PAL[pickN(PAL.length)],shift=c=>mix(c,(R()-.5)*.14);
+    if(L.body===base[0])B=shift(pal[0]);if(L.mark===base[1])M=shift(pal[1]);if(L.belly===base[2])W=shift(pal[2]);if(L.eye===base[3])E=pal[3];
+    const glow=(d,w=2.2)=>S(d,E,w*3,'opacity=".25"')+S(d,E,w),ridge=mix(B,-.45);
+    const head=(mane_="",noEar=false,noHorn=false)=>{
+    const skull=["M100 44C128 44 146 60 146 82L158 90L140 94Q128 112 112 122L100 130L88 122Q72 112 60 94L42 90L54 82C54 60 72 44 100 44Z","M100 46C130 46 148 64 146 88C144 108 124 118 112 124Q100 132 88 124C76 118 56 108 54 88C52 64 70 46 100 46Z","M100 40L130 52L142 76L134 96L116 108L112 124L100 132L88 124L84 108L66 96L58 76L70 52Z"][head_];
+    const ear=noEar?"":ears===0?both(P("M64 70L40 14Q74 26 90 50Z",G(B))+P("M64 58L50 28Q70 36 80 50Z",G(M))):ears===1?both(P("M62 76Q28 66 8 36Q46 40 80 56Z",G(B))+P("M58 68Q36 58 22 44Q46 48 68 58Z",G(M))):both(P("M62 80L24 62L38 74L16 80L40 86L24 100L64 94Z",G(M)));
+    const horns=[()=>both(S("M82 50Q68 26 74 2M75 28Q58 24 52 6M72 14Q84 8 86-6M66 22L48 24",G(W),5.5)),()=>both(P("M80 52Q50 42 40 16Q36 -2 54 -6Q46 8 56 18Q68 34 92 46Z",G(W))+S("M50 22l10-5M58 34l9-7M70 43l6-8",ridge,1.6)),
+      ()=>[[100,-10,0],[80,8,-24],[120,8,24]].map(([x,y,a])=>`<g transform="rotate(${a} ${x} 48)">${P(`M${x-8} 50L${x-5} ${y+14}L${x} ${y}L${x+6} ${y+14}L${x+8} 50Z`,G(E))}${S(`M${x-1} ${y+8}V44`,"#fff",1.6,'opacity=".7"')}</g>`).join(""),
+      ()=>P("M91 52L100 -12L109 52Z",G(W))+S("M95 36l10-6M96 24l8-6M97 12l6-5",ridge,1.6),()=>`<ellipse cx="100" cy="14" rx="26" ry="26" fill="none" stroke="${E}" stroke-width="9" opacity=".22"/>`+P("M74 14A26 26 0 0 0 126 14A34 34 0 0 1 74 14Z",G(E)),()=>both(P("M78 52Q56 34 62 6Q70 30 92 46Z",G(M)))][horn]();
+    const eyeB=(x,d)=>{const open=shut?S(`M${x-11} 86q11 5 22 0`,E,2.6):P(`M${x-13*d} 80Q${x} 76 ${x+12*d} 90Q${x-3*d} 96 ${x-13*d} 80Z`,"#0c0a12")+P(`M${x-10*d} 82Q${x} 80 ${x+9*d} 89Q${x-2*d} 93 ${x-10*d} 82Z`,E)+O(x,86,1.5,4.4,"#0c0a12")+O(x-2.5*d,83.5,1.3,1.3,"#fff");
+      return O(x,86,16,11,E,'opacity=".16"')+`<g class="m-ey">${open}</g>`};
+    const muzzle=P("M100 92Q116 100 118 112Q110 122 100 130Q90 122 82 112Q84 100 100 92Z",G(mix(W,-.06)),'opacity=".92"')+P("M92 108Q100 104 108 108Q104 115 100 117Q96 115 92 108Z","#15101a")+S("M100 117v5M92 121q4 3 8 1q4 2 8-1","#15101a",1.8);
+    return (mane_||"")+ear+P(skull,G(B))+(head_===2?S("M70 52L86 70L100 62L114 70L130 52M84 108L92 92M116 108L108 92",ridge,1.6,'opacity=".6"'):"")+muzzle+eyeB(79,1)+eyeB(121,-1)+both(S("M62 72Q74 70 90 80",ridge,3.4))
+      +(mark===0?glow("M100 52l6 12-6 10-6-10z",1.6):mark===1?glow("M100 50v22M90 56l5 12M110 56l-5 12",1.6):mark===2?O(100,64,9,11,E,'opacity=".25"')+P("M100 54l6 10-6 10-6-10z",G(E)):glow("M86 64Q100 52 114 64M92 70Q100 64 108 70",1.6))+(noHorn?"":horns);
+    };
+    return {pickN,head_,horn,ears,tails,tailKind,wing,mane,mark,pal,glow,ridge,head};
+  };
   const K={
+  Serpent(){
+    const t=myth(),{glow,ridge}=t;
+    const coil=(d,w,c)=>S(d,mix(c,-.34),w+5)+S(d,c,w)+S(d,mix(c,.22),w*.3,'opacity=".55"');
+    const low="M46 190C30 160 80 150 120 162C172 176 176 206 120 208C66 210 40 200 52 182",up="M120 196C62 200 52 160 92 142C134 122 130 108 108 88";
+    back=(t.wing?`<g class="m-wing">${both(P("M84 112Q50 46 -8 36Q12 62 0 72Q22 76 12 92Q36 92 30 110Q56 104 80 132Z",G(W))+S("M82 114Q48 62 4 42",M,3,'opacity=".6"'))}</g>`:"")
+      +`<g class="m-tail">${S("M54 184Q4 190 8 144Q10 126 24 118",G(B),13)}<g class="m-flame">${P("M24 124Q6 108 24 84Q28 100 38 100Q44 122 24 124Z",G(E))}</g></g>`;
+    body=coil(low,34,B)+coil(up,32,B)+S("M118 194C76 190 74 164 100 150C132 134 134 114 112 92",G(W),10,'opacity=".95"')
+      +[[66,152],[82,142],[124,128],[126,112],[150,172],[164,188]].map(([x,y])=>P(`M${x-6} ${y+4}L${x} ${y-12}L${x+6} ${y+4}Z`,G(M))).join("")+glow("M70 202q30 8 62-2M58 172q12-10 32-10",2);
+    face=`<g transform="translate(14 -4) scale(.86)">${S("M84 108Q48 116 40 150M116 108Q156 112 166 144",G(W),3.5)+t.head("",t.ears===1)}</g>`;
+    A={hx:100,top:36,r:34,ex:82,e2x:117,ey:70,nx:104,ny:112,bx:100,by:150};
+  },
+  Skyling(){
+    float=true;const t=myth(),{glow,ridge}=t;
+    const feather=(x,y,l,a,c,w=9)=>`<g transform="rotate(${a} ${x} ${y})">${P(`M${x} ${y}Q${x+w} ${y+l*.45} ${x} ${y+l}Q${x-w} ${y+l*.45} ${x} ${y}Z`,G(c))}${S(`M${x} ${y+4}V${y+l-6}`,ridge,1,'opacity=".5"')}</g>`;
+    const open=t.wing!==1;
+    back=`<g class="m-wing">${both(open?[[72,104,86,112,W],[72,110,90,92,M],[74,118,84,72,B],[76,126,70,54,M],[78,132,56,36,B]].map(([x,y,l,a,c])=>feather(x,y,l,a,c,12)).join("")+P("M82 120Q56 76 8 82Q40 92 54 114Q64 128 82 136Z",G(B))
+      :[[68,112,88,26,M],[72,118,92,16,B],[78,126,80,6,W]].map(([x,y,l,a,c])=>feather(x,y,l,a,c,14)).join(""))}</g>`
+      +`<g class="m-tail">${[-34,-17,0,17,34].slice(t.tails>1?0:1,t.tails>1?5:4).map((a,i)=>feather(100,162,i%2?58:72,a,i%2?M:B,11)+`<g transform="rotate(${a} 100 162)">${O(100,i%2?206:218,4,6,E,'opacity=".9"')}</g>`).join("")}</g>`;
+    body=P("M100 98C132 102 138 134 128 160C120 180 108 188 100 190C92 188 80 180 72 160C62 134 68 102 100 98Z",G(B))+P("M100 116C118 120 120 146 100 176C80 146 82 120 100 116Z",G(W))
+      +[[100,134],[92,146],[108,146],[100,158]].map(([x,y])=>S(`M${x-7} ${y}q7 8 14 0`,M,2,'opacity=".8"')).join("")+both(S("M88 186l-4 14m0 0l-8 5m8-5l1 8m-1-8l8 5",G(M),4));
+    const crest=t.horn<3?[[0,44],[-22,34],[22,34]].map(([a,l])=>feather(100,56,l,180+a,t.horn===1?E:M,8)).join(""):t.horn<5?both(feather(76,62,52,128,M,8)+feather(72,72,40,112,W,7)):`<ellipse cx="100" cy="26" rx="30" ry="9" fill="none" stroke="${E}" stroke-width="5"/>`;
+    const eyeB=(x,d)=>P(`M${x-12*d} 74Q${x} 68 ${x+10*d} 84Q${x-4*d} 90 ${x-12*d} 74Z`,"#0c0a12")+`<g class="m-ey">${P(`M${x-9*d} 76Q${x} 73 ${x+7*d} 83Q${x-3*d} 86 ${x-9*d} 76Z`,E)+O(x,79,1.4,3.6,"#0c0a12")+O(x-2*d,77,1.2,1.2,"#fff")}</g>`;
+    face=crest+P("M100 48C128 48 140 68 136 86C132 104 116 112 100 114C84 112 68 104 64 86C60 68 72 48 100 48Z",G(B))+both(P("M64 82Q78 92 92 94Q78 106 66 96Z",G(W),'opacity=".8"'))+eyeB(82,1)+eyeB(118,-1)+P("M88 88Q100 80 112 88Q108 106 100 118Q92 106 88 88Z",G("#e8b13c"))+S("M91 94q9 6 18 0","#7a4a10",1.8)+glow("M100 52v18M90 58l5 10M110 58l-5 10",1.5);
+    A={hx:100,top:48,r:38,ex:82,e2x:118,ey:79,nx:100,ny:116,bx:100,by:140};
+  },
+  Stag(){
+    const t=myth(),{glow,ridge}=t;
+    const leg=(x,y,dx,c)=>S(`M${x} ${y}q${dx} 22 ${dx*.3} 50`,c,11)+P(`M${x+dx*.3-7} ${y+46}h14l2 12h-18z`,G(M));
+    back=`<g class="m-tail">${P("M160 126Q196 108 190 148Q178 140 166 150Z",G(W))}</g>`+leg(108,150,-8,mix(B,-.28))+leg(158,146,10,mix(B,-.28));
+    body=P("M66 108C84 126 120 112 148 122C176 132 176 168 150 174C128 180 108 166 88 170C62 174 50 150 52 130Z",G(B))+leg(74,152,-6,G(B))+leg(138,154,8,G(B))
+      +P("M50 96Q76 92 86 128Q84 152 66 158Q50 130 50 96Z",G(B))+P("M54 112Q72 116 76 140L68 134L66 150L58 134L52 140Z",G(W))
+      +[[102,134,4],[118,130,3],[132,138,4.5],[146,148,3],[116,146,2.5]].map(([x,y,r])=>O(x,y,r*2,r*2,E,'opacity=".22"')+O(x,y,r,r,E)).join("")+glow("M150 158q14 6 8 26M76 164q-2 12 0 22",1.6);
+    const rack=both([()=>S("M84 50Q70 26 44 22M66 34Q68 14 56 0M54 24Q36 20 30 4M76 40Q84 24 80 8",G(W),6),()=>S("M86 48Q52 36 46-2M60 30L36 26M52 16L66-2",G(W),6)+[[46,-6],[36,26],[66,-4]].map(([x,y])=>P(`M${x} ${y-12}l6 12-6 8-6-8z`,G(E))).join(""),
+      ()=>P("M86 50Q40 44 30 6Q44 18 48 6Q56 22 62 4Q68 24 76 14Q78 34 92 42Z",G(W)),()=>S("M84 50Q58 36 64 8Q70-8 86 0",G(M),9)+O(86,0,5,5,E)][t.horn%4]());
+    face=`<g transform="translate(-20 -8) scale(.78)">${rack+t.head("",false,true)}</g>`;
+    A={hx:58,top:30,r:32,ex:42,e2x:74,ey:59,nx:64,ny:104,bx:110,by:146};
+  },
+  Wisp(){
+    float=true;const t=myth(),{glow,ridge}=t;
+    back=`<circle cx="100" cy="104" r="86" fill="${E}" opacity=".08"/><g class="m-wing">${[[18,62,-28],[182,58,30],[14,142,24],[188,138,-22],[164,10,14],[36,8,-14]].slice(0,3+t.wing).map(([x,y,a])=>`<g transform="rotate(${a} ${x} ${y})">${P(`M${x} ${y-15}L${x+7} ${y}L${x} ${y+12}L${x-7} ${y}Z`,G(E),'opacity=".9"')}</g>`).join("")}</g>`;
+    body=P("M100 30C150 30 160 80 152 116C146 142 170 156 180 148C172 180 140 180 130 162C134 190 112 206 84 214C100 196 92 184 86 170C70 188 36 182 24 152C42 164 58 146 50 118C40 76 52 30 100 30Z",G(B),'opacity=".96"')
+      +P("M100 122C116 130 120 152 108 172C106 160 96 160 92 180C78 160 82 132 100 122Z",G(M),'opacity=".8"')+glow("M62 128q-4 20-18 26M138 128q4 20 24 26M100 138v26",1.8);
+    const horn=t.horn%3===0?both(P("M74 56Q34 44 36 4Q50 34 86 44Z",G(W))):t.horn%3===1?both(S("M80 46Q66 24 46 22M66 32Q68 16 58 6",G(W),5)):[[100,44,30],[76,50,20],[124,50,20]].map(([x,y,h])=>P(`M${x-6} ${y}L${x} ${y-h}L${x+6} ${y}Z`,G(E))).join("");
+    const mask=["M100 46C130 46 142 64 138 90C134 112 114 128 100 134C86 128 66 112 62 90C58 64 70 46 100 46Z","M100 44L134 56L138 92L100 138L62 92L66 56Z","M62 56Q100 36 138 56Q142 100 100 130Q58 100 62 56Z"][t.head_];
+    const slit=(x,d)=>`<g class="m-ey">${P(`M${x-14*d} 76Q${x+2*d} 76 ${x+12*d} 92Q${x-8*d} 92 ${x-14*d} 76Z`,"#0c0a12")+P(`M${x-8*d} 81Q${x} 81 ${x+6*d} 88Q${x-4*d} 89 ${x-8*d} 81Z`,E)}</g>`;
+    face=horn+P(mask,G(W))+slit(82,1)+slit(118,-1)+glow(["M100 54l7 12-7 12-7-12z","M100 50v34M86 58l14 12 14-12","M76 62q24-18 48 0M88 68q12-10 24 0"][t.mark%3],1.8)+S("M84 102q4 10 0 16M116 102q-4 10 0 16M94 114q6 3 12 0",mix(M,-.1),2.4);
+    A={hx:100,top:44,r:38,ex:82,e2x:118,ey:85,nx:100,ny:138,bx:100,by:150};
+  },
+  Sprite(){
+    const eye=(x,y,q=1,white="#fff")=>{const open=shut?S(`M${x-9*q} ${y+(L.look==="happy"?3:0)*q}q${9*q} ${(L.look==="happy"?-11:8)*q} ${18*q} 0`,"#1d1420",3.6*q):O(x,y,10.5*q,12*q,white)+O(x,y+1.5*q,8*q,9*q,G(E))+O(x,y+2*q,4.2*q,L.look==="cool"?7.5*q:5*q,"#120c14")+O(x+3*q,y-3.5*q,3*q,3.4*q,"#fff")+O(x-3*q,y+5*q,1.5*q,1.5*q,"#fff");
+        return (L.look==="glow"?O(x,y,17*q,18*q,E,'opacity=".35"'):"")+`<g class="m-ey">${open}</g>`+(L.look==="star"?P(`M${x+3*q} ${y-9*q}l2 4 4 2-4 2-2 4-2-4-4-2 4-2z`,"#fff"):"")};
+      const eyes=(y=84,dx=20,q=1,white)=>eye(100-dx,y,q,white)+eye(100+dx,y,q,white);
+    const blush=(y=99,dx=32)=>both(O(100-dx,y,9,5,"#ff6f8d",'opacity=".34"'));
+      const smile=(y=104,w=9,c="#3a1c24")=>S(`M${100-w} ${y}q${w} ${w*.9} ${2*w} 0`,c,3);
+      const fangs=y=>P(`M93 ${y+4}l3 8 3-7ZM107 ${y+4}l-3 8-3-7Z`,"#fff");
+      const arm=(c,hand,dy=0)=>["l","r"].map(s=>{const d=s==="l"?1:-1,x=100-d*28;return `<g class="m-arm ${s}" style="transform-origin:${x}px ${134+dy}px">${S(`M${x} ${136+dy}q${-d*16} ${10} ${-d*17} ${30}`,G(c),15)}${O(x-d*17,168+dy,9,9,G(hand))}</g>`}).join("");
+      const legs=(c,shoe,y=170)=>["l","r"].map(s=>{const x=s==="l"?84:116;return `<g class="m-leg ${s}" style="transform-origin:${x}px ${y}px">${S(`M${x} ${y}V${200}`,G(c),18)}${O(x+(s==="l"?-3:3),203,14,8,G(shoe))}</g>`}).join("");
+      const torso=c=>P("M76 122Q100 112 124 122C134 140 136 164 134 176Q100 192 66 176C64 164 66 140 76 122Z",G(c));
+      const headD="M100 34C136 34 153 56 153 82C153 110 131 128 100 128S47 110 47 82C47 56 64 34 100 34Z",head=c=>P(headD,G(c));
+    const pickN=n=>Math.floor(R()*n),shape=pickN(4),top=pickN(8),n=[1,2,2,2,3][pickN(5)],mouth=pickN(4),pat=pickN(5),tail=pickN(5),feet=pickN(3),wing=R()<.3,gem=R()<.35;
+    const form=["M100 44C142 44 162 90 164 134C168 182 144 198 100 198S32 182 36 134C38 90 58 44 100 44Z","M100 40C126 40 132 74 138 96C160 118 172 140 164 168C156 194 132 200 100 200S44 194 36 168C28 140 40 118 62 96C68 74 74 40 100 40Z","M100 32C134 32 146 60 146 100V166C146 192 126 200 100 200S54 192 54 166V100C54 60 66 32 100 32Z","M100 56C152 56 172 92 172 130S146 194 100 194S28 170 28 130S48 56 100 56Z"][shape],ty=[44,40,32,56][shape];
+    const gemc=hsl(R()*360,.8,.65),crystal=(x,y,h,a)=>P(`M${x-8} ${y}L${x-3} ${y-h}L${x+5} ${y-h+6}L${x+8} ${y}Z`,G(W),`transform="rotate(${a} ${x} ${y})"`)+S(`M${x-1} ${y-h+5}L${x} ${y-4}`,"#fff",2,`opacity=".6" transform="rotate(${a} ${x} ${y})"`);
+    const tops=[()=>crystal(74,ty+16,34,-22)+crystal(126,ty+16,34,22)+crystal(100,ty+8,44,0),()=>both(S(`M76 ${ty+12}Q58 ${ty-8} 62 ${ty-34}M66 ${ty-10}L44 ${ty-20}M62 ${ty-22}L76 ${ty-36}`,G(M),7)),()=>S(`M100 ${ty+8}Q96 ${ty-12} 102 ${ty-22}`,G("#4f9a4a"),6)+P(`M102 ${ty-20}Q78 ${ty-46} 64 ${ty-24}Q84 ${ty-8} 102 ${ty-20}Q114 ${ty-48} 138 ${ty-32}Q126 ${ty-8} 102 ${ty-20}Z`,G("#6fc25a")),
+      ()=>both(P(`M62 ${ty+30}Q22 ${ty-10} 34 ${ty-40}Q74 ${ty-18} 86 ${ty+10}Z`,G(B))+P(`M60 ${ty+18}Q38 ${ty-6} 40 ${ty-24}Q64 ${ty-8} 74 ${ty+8}Z`,G(M))),()=>both(P(`M52 ${ty+40}Q6 ${ty+22} 10 ${ty+58}Q24 ${ty+54} 24 ${ty+68}Q38 ${ty+62} 48 ${ty+74}Z`,G(M)))+P(`M78 ${ty+10}Q84 ${ty-30} 100 ${ty-12}Q116 ${ty-30} 122 ${ty+10}Z`,G(M)),
+      ()=>`<g class="m-wing">${both(S(`M80 ${ty+10}Q68 ${ty-24} 46 ${ty-20}`,G(M),5)+O(44,ty-20,10,10,G(gemc))+O(41,ty-23,3,3,"#fff"))}</g>`,()=>[-36,-18,0,18,36].map((a,i)=>O(100,ty-14,8,24,G(i%2?M:gemc),`transform="rotate(${a} 100 ${ty+26})"`)).join(""),()=>`<g class="m-flame">${P(`M70 ${ty+18}Q58 ${ty-18} 84 ${ty-12}Q80 ${ty-34} 104 ${ty-48}Q100 ${ty-24} 118 ${ty-18}Q140 ${ty-28} 134 ${ty+18}Z`,G("#ff8a2a"))}${P(`M86 ${ty+10}Q82 ${ty-14} 102 ${ty-24}Q100 ${ty-6} 116 ${ty+10}Z`,"#ffd54a")}</g>`];
+    const tails=[()=>"",()=>S("M140 172Q188 186 180 138",G(B),12)+P("M180 146Q160 130 180 104Q184 122 196 126Q200 146 180 146Z",G("#ff8a2a")),()=>S("M140 172Q184 180 182 146",G(B),10)+P("M182 152Q160 130 184 112Q204 134 182 152Z",G("#6fc25a")),()=>S("M140 172Q180 180 180 146",G(B),9)+P("M180 122l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z",G("#ffd54a")),()=>S("M140 174Q196 188 184 142Q176 120 162 136Q158 150 172 150",G(M),11)];
+    back=(wing?`<g class="m-wing">${both(P("M58 120Q24 64 4 84Q18 90 12 104Q28 102 24 122Q42 116 56 142Z",G(W),'stroke="'+M+'" stroke-width="3"'))}</g>`:"")+`<g class="m-tail">${tails[tail]()}</g>`+tops[top]();
+    const feetArt=feet===0?both(O(72,200,20,11,G(M))):feet===1?[56,84,116,144].map((x,i)=>S(`M${100+(x-100)*.7} 180Q${x} 200 ${x+(i<2?-10:10)} 208`,G(M),13)).join(""):"";
+    float=feet===2;
+    const patArt=[[[58,150,9],[72,172,6],[142,142,8],[134,168,5]].map(([x,y,r])=>O(x,y,r,r,M,'opacity=".6"')).join(""),both(S("M44 128q14 2 22 12M42 148q14 0 22 10M46 168q12-2 20 6",M,7,'opacity=".6"')),[[56,142],[144,154],[66,174],[134,120]].map(([x,y])=>P(`M${x} ${y-8}l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z`,"#fff",'opacity=".85"')).join(""),S("M52 160q0-20 18-16t6 18q-10 6-12-4M140 130q14-2 12 12t-16 6",M,4,'opacity=".7"'),""][pat];
+    body=feetArt+P(form,G(B))+O(100,164,36,28,G(W),'opacity=".9"')+patArt+both(`<g class="m-arm ${"l"}" style="transform-origin:52px 136px">${O(42,146,10,19,G(B),'transform="rotate(30 42 146)"')}</g>`);
+    const ey=104,q=n===1?1.8:n===3?.82:1.08;A={hx:100,top:ty+2,r:46,ex:n===1?100:79,e2x:n===1?null:121,ey,nx:100,ny:142,bx:100,by:140};
+    face=(n===1?eye(100,ey,q):n===2?eye(77,ey,q)+eye(123,ey,q):eye(68,ey+4,q)+eye(132,ey+4,q)+eye(100,ey-16,q))+blush(ey+20,42)
+      +[smile(ey+24,10,"#2a1820"),smile(ey+22,13,"#2a1820")+fangs(ey+22),O(100,ey+28,8,9,"#3a1c28")+O(100,ey+32,5,4,"#ff7a95"),S(`M86 ${ey+26}q7 8 14 0q7 8 14 0`,"#2a1820",3)][mouth];
+    if(gem)body+=`<g class="m-orbit">${[[26,70],[174,84],[168,30]].map(([x,y])=>P(`M${x} ${y-9}l7 9-7 9-7-9z`,G(gemc))).join("")}</g>`;
+  },
   Vampire(){back=P("M62 118Q28 160 34 206Q60 192 70 204Q84 188 100 204Q116 188 130 204Q140 192 166 206Q172 160 138 118Z",G(M))+P("M70 124Q50 160 52 196Q100 180 148 196Q150 160 130 124Z",G(W));
     body=legs(M,"#17131f")+torso("#2b2438")+P("M86 118L100 170L114 118Z","#f7f3f6")+P("M92 124L100 132L108 124L108 140L100 132L92 140Z",W)+arm("#2b2438",B)+P("M60 92L86 126L66 134ZM140 92L114 126L134 134Z",G(M));
     face=both(P("M50 74L30 62L50 94Z",G(B)))+head(B)+P("M47 82C44 44 70 26 100 26S156 44 153 82C146 62 136 56 124 56Q108 56 100 70Q92 56 76 56C64 56 54 62 47 82Z",G(M))+eyes()+blush()+smile()+fangs(104)},
