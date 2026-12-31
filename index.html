@@ -568,6 +568,25 @@ svg.gr{width:100%;height:auto;margin:.5rem 0;touch-action:manipulation;cursor:po
 .book.tinted .ph{inset:0 0 0 12%!important;width:88%!important;height:100%!important;border-radius:0 3px 3px 0;box-shadow:inset 3px 0 4px -2px #0007!important}
 .shelf>.outspot{align-items:flex-end;padding:8px 10px 0;margin:0 10px 0 0;min-height:172px;border-bottom:0;border-radius:12px 12px 0 0;background:color-mix(in srgb,var(--ink) 5%,transparent)}.outspot>small{margin-bottom:auto;margin-top:auto}
 .shelf:not(.shut):has(>:only-child:not(.slot):not(.outspot)){min-height:64px;justify-content:center;align-items:center}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.tcard{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:.5rem;min-height:9.5rem;border-radius:22px;padding:.8rem;cursor:pointer;background:var(--card);box-shadow:0 8px 20px #0003;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:var(--ink);min-width:0}
+.tchead{display:flex;align-items:center;gap:.45rem;min-width:0}.tchead .ic{width:30px;height:30px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}.tchead .ic svg{width:17px;height:17px}.tchead b{font-size:.92rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pv{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;min-height:4.6rem;justify-content:flex-end}.pv b{font-size:1.35rem;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis}.pv small{opacity:.65}.pv svg{width:100%;height:4.4rem}.pv .ring{width:4.6rem;height:4.6rem;font-size:.9rem;margin:0}.pv .bar{width:100%}
+.pvgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.pvgrid i{aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.tcard .quick{position:absolute;right:.6rem;bottom:.6rem;width:38px;height:38px;min-height:0;border-radius:50%;border:0;padding:0;margin:0;font-size:1.4rem;line-height:1;background:var(--ink);color:var(--bg)}.tcard:has(.quick) .pvgrid{margin-right:44px}
+button.tadd{align-items:center;justify-content:center;border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);background:none;box-shadow:none;margin:0}.tadd i{font-style:normal;font-size:2rem;line-height:1}.tadd small{font-weight:700}
+.trktop{display:flex;margin:.4rem 0}.trktop .back{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);border:0;border-radius:99px;padding:.55rem 1rem;font-weight:700}
+.rmtrk{display:block;width:100%;background:none;border:0;color:var(--bad);font-weight:700;padding:1rem;margin:.4rem 0 1rem;box-shadow:none}
+.spine.noname{justify-content:flex-end!important}.spine.noname i{height:52%!important;margin:auto 0 -8px!important}
+.shelf>.outspot,.shelf>.outspot.into{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0 16px 0 2px!important;min-width:110px}
+.outspot>.slot,.outspot .book{width:110px!important}.outspot>small{font-size:.75rem;opacity:.4;align-self:center;margin:auto}
+.shelf.outspot.into,.shelf>.outspot.into{outline:2px solid var(--accink,var(--acc))!important;outline-offset:3px}
+.shelf:not(.shut){border-bottom-width:7px!important;border-radius:0 0 4px 4px;box-shadow:0 12px 16px -8px #000a}
+.shelf>.slot>.title,.outspot>.slot>.title{font-size:.74rem;font-weight:600;opacity:.6;text-align:center}
+.srow .look,.srow button{background:none!important;box-shadow:none!important;border:0!important;opacity:.6;font-size:.78rem}.sname{border:0!important}
+.shelf:not(.shut):has(>:only-child:not(.slot):not(.outspot)){border-bottom-width:0!important;box-shadow:none!important;min-height:36px!important;font-size:.75rem;opacity:.45}
+.tcard .quick{display:flex;align-items:center;justify-content:center}
+.trkset summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;opacity:.65;padding:.7rem}.trkset summary::-webkit-details-marker{display:none}.trkset[open] summary{opacity:1}
 </style>
 </head>
 <body>
@@ -2262,7 +2281,7 @@ views.home=()=>{
 views.journal=()=>{
   const name=el("input",{placeholder:"Journal title"}),color=el("input",{type:"color",value:"#3d4f43",ariaLabel:"Cover color"});
   let design="classic",paper="lined";
-  return [el("h2",{textContent:"Your library"}),el("small",{textContent:"Tap a book to open it, or its name to rename it. Hold a book to drag it around."}),...shelves(),chip("Add shelf",addShelf),
+  return [el("h2",{textContent:"Your library"}),el("small",{textContent:"Tap to open. Hold to move."}),...shelves(),chip("Add shelf",addShelf),
     fold("journal","New journal",el("div",{className:"row"},name,color),
     el("div",{className:"row"},pick("Cover",DESIGNS,design,x=>design=x),pick("Paper",["lined","dots","grid","plain"],paper,x=>paper=x)),
     chip("Create",()=>{folds.delete("journal");openBook(add({t:"journal",name:name.value.trim()||"Journal",color:color.value,design,paper}))}))];
@@ -2324,10 +2343,10 @@ function trackerSheet(PRE){
   const grid=(...x)=>el("div",{className:"trkgrid"},...x);
   const colors=[["Mood year",MOOD5,"heart"],["Rough to great",SCALE,"spark"],["Temperature",TEMPF,"day"],["Weather",TEMPS,"day"],["No spend",SPEND,"coin"],["Year in color",PLAIN,"spark"]];
   const pages=[["Habit grid","bolt","#57b36a",{style:"habits"}],["Sleep graph","moon","#8d6fd1",{style:"graph",goal:10}],["Mood graph","heart","#d65db1",{style:"graph",goal:5,labels:["Sad","Tired","Neutral","Happy","Very happy"]}],["Favorites","book","#f5922f",{style:"favs"}]];
-  menuSheet("New tracker",[head("Color the year"),grid(...colors.filter(p=>!have.includes(p[0])).map(([text,keys,ic])=>trkTile(text,ic,keys[0].c,()=>newBoxes(text,keys)))),
-    head("Journal pages"),grid(...pages.filter(p=>!have.includes(p[0])).map(([text,ic,color,o])=>trkTile(text,ic,color,()=>add({t:"tracker",text,color,icon:ic,log:{},...o}))),
-      have.includes("Savings challenge")?"":trkTile("Savings challenge","coin","#57b36a",()=>newBoxes("Savings challenge",[{n:"Saved",c:"#57b36a"}],"anything",{sum:true,icon:"coin"}))),
-    head("Daily"),grid(...PRE.filter(p=>!have.includes(p[0])).map(([text,style,goal,color,ic])=>trkTile(text,ic,color,()=>add({t:"tracker",text,style,goal,color,icon:ic,log:{}}))),
+  menuSheet("New tracker",[head("Color the year"),grid(...colors.filter(p=>!have.includes(p[0])).map(([text,keys,ic])=>trkTile(text,ic,keys[0].c,()=>openTracker(newBoxes(text,keys))))),
+    head("Journal pages"),grid(...pages.filter(p=>!have.includes(p[0])).map(([text,ic,color,o])=>trkTile(text,ic,color,()=>openTracker(add({t:"tracker",text,color,icon:ic,log:{},...o})))),
+      have.includes("Savings challenge")?"":trkTile("Savings challenge","coin","#57b36a",()=>openTracker(newBoxes("Savings challenge",[{n:"Saved",c:"#57b36a"}],"anything",{sum:true,icon:"coin"})))),
+    head("Daily"),grid(...PRE.filter(p=>!have.includes(p[0])).map(([text,style,goal,color,ic])=>trkTile(text,ic,color,()=>openTracker(add({t:"tracker",text,style,goal,color,icon:ic,log:{}})))),
       trkTile("Make my own","spark","#9aa0a9",e=>{e.stopPropagation();ownTracker()}))]);
 }
 function ownTracker(){
@@ -2341,7 +2360,7 @@ function ownTracker(){
   any.oninput=()=>{color=any.value;pickOne(cols,any)};
   [name,goal,any].forEach(i=>i.onchange=e=>e.stopPropagation());
   menuSheet("Make my own",[name,kinds,goalRow,cols,el("button",{type:"button",className:"trkgo",textContent:"Create",onclick:e=>{const text=name.value.trim();if(!text){e.stopPropagation();name.focus();return toast("Give it a name")}
-    if(kind==="boxes")add({t:"tracker",style:"boxes",text,keys:PLAIN.map((k,i)=>i?k:{n:k.n,c:color}),span:"days",cells:{},log:{},goal:100,color});else add({t:"tracker",text,style:kind,goal:+goal.value||8,color,log:{}})}})]);
+    let made;if(kind==="boxes")made=add({t:"tracker",style:"boxes",text,keys:PLAIN.map((k,i)=>i?k:{n:k.n,c:color}),span:"days",cells:{},log:{},goal:100,color});else made=add({t:"tracker",text,style:kind,goal:+goal.value||8,color,log:{}});setTimeout(()=>openTracker(made))}})]);
 }
 // hold a to-do or habit for options
 function holdRow(li,remove){
@@ -2399,12 +2418,12 @@ function pageTile(id,v,STYLES){
     open?el("div",{className:"row"},v.style==="graph"?pick("Style",STYLES,"graph",x=>{store(id,{...items[id],style:x});draw()}):"",del(()=>store(id))):"");
   t.style.borderTop="4px solid "+(v.color||"#888");return t;
 }
-views.track=()=>{
+const TPRE=[["Steps","amount",10000,"#e8743b","steps"],["Water","ring",8,"#2b8fd6","drop"],["Sleep","amount",8,"#6c5ce7","moon"],["Workout","dots",1,"#d64562","bolt"],["Reading","bar",20,"#2f9e74","book"],["Savings","money",50,"#c99a1e","coin"],["Mood","mood",5,"#d65db1","heart"],["Study","bar",60,"#4466cc","clock"],["Tips","tips",1,"#1f8a55","coin"]];
+const trackerCards=()=>{
   const today=iso(new Date()),STYLES=["ring","bar","dots","boxes","graph","number","amount","money","mood","tips"];
   const name=el("input",{placeholder:"Water, gym, reading"}),goal=el("input",{type:"number",min:1,value:8,ariaLabel:"Daily goal"}),color=el("input",{type:"color",value:cfg().acc,ariaLabel:"Color"});
   let style="ring";
-  const PRE=[["Steps","amount",10000,"#e8743b","steps"],["Water","ring",8,"#2b8fd6","drop"],["Sleep","amount",8,"#6c5ce7","moon"],["Workout","dots",1,"#d64562","bolt"],["Reading","bar",20,"#2f9e74","book"],["Savings","money",50,"#c99a1e","coin"],["Mood","mood",5,"#d65db1","heart"],["Study","bar",60,"#4466cc","clock"],["Tips","tips",1,"#1f8a55","coin"]];
-  return [el("h2",{textContent:"Trackers"}),el("button",{type:"button",className:"newtrk",textContent:"+ New tracker",onclick:()=>trackerSheet(PRE)}),
+  return [el("h2",{textContent:"Trackers"}),el("button",{type:"button",className:"newtrk",textContent:"+ New tracker",onclick:()=>trackerSheet(TPRE)}),
     ...of("tracker").map(([id,v])=>{
       if(v.style==="boxes")return boxTile(id,v,STYLES);
       if(v.style==="habits"||v.style==="graph"||v.style==="favs")return pageTile(id,v,STYLES);
@@ -2423,6 +2442,71 @@ views.track=()=>{
       const t=el("div",{className:"tile"},el("div",{className:"head-row"},icon(v.icon||"spark",c),el("b",{textContent:v.text})),el("small",{textContent:v.style==="tips"?"Shift earnings":n+" of "+g+" today"+(streak>1?", "+streak+" day streak":"")}),art,v.style==="tips"?"":week,v.memo?el("small",{textContent:v.memo}):"",el("div",{className:"row"},v.style==="tips"||v.style==="mood"||v.style==="money"||v.style==="amount"?"":step(1),v.style==="tips"||v.style==="mood"?"":step(-1),chip(opened.has(id)?"Close":"More",()=>{opened.has(id)?opened.delete(id):opened.add(id);draw()})),opened.has(id)?el("div",{},v.style==="tips"?"":details(id,v,c),el("div",{className:"row"},pick("Style",STYLES,v.style,x=>set(id,{style:x})),del(()=>store(id)))):"");
       t.style.borderTop="4px solid "+c;return t}),
   ];
+};
+// ---- tracker hub: cards you tap to open, hold for options ----
+let trackOpen=null,trkSet=false;
+const trackList=()=>of("tracker").sort((a,b)=>(a[1].order??0)-(b[1].order??0));
+const openTracker=id=>{trackOpen=id;trkSet=false;showTips=false;draw();scrollTo(0,0)};
+function removeTracker(id){
+  menuSheet("Remove "+items[id].text+"?",[el("small",{textContent:"Its history goes too."}),act("Yes, remove it",()=>{store(id);if(trackOpen===id)trackOpen=null;showTips=false;draw()}),act("Keep it",()=>{})]);
+}
+function recolorTracker(id){
+  const COL=["#df3b36","#f5922f","#f7d548","#57b36a","#23938b","#2f6fe0","#8d6fd1","#d65db1","#9aa0a9","#8a5a3b"];
+  menuSheet("Color",[el("div",{className:"trkcols"},...COL.map(c=>{const b=el("button",{type:"button",ariaLabel:"Color "+c,onclick:()=>{store(id,{...items[id],color:c});draw()}});b.style.background=c;return b}))]);
+}
+function renameTracker(id){
+  const i=el("input",{value:items[id].text,maxLength:30,ariaLabel:"Tracker name",enterKeyHint:"done"}),save=()=>{const n=i.value.trim();if(n&&items[id]){store(id,{...items[id],text:n});draw()}};
+  i.onchange=save;i.onkeydown=e=>{if(e.key==="Enter")i.blur()};menuSheet("Rename",[i,act("Save name",save)]);i.focus();i.select();
+}
+function trkPreview(v){
+  const today=iso(new Date()),n=v.log?.[today]||0,g=v.goal||8,c=v.color||cfg().acc,back=k=>{const d=new Date();d.setDate(d.getDate()-k);return iso(d)};
+  const big=(x,s)=>el("div",{className:"pv"},el("b",{textContent:x}),el("small",{textContent:s}));
+  if(v.style==="boxes"){const keys=v.keys||PLAIN,cells=v.cells||{},span=v.span||"days";
+    const ks=span==="days"?Array.from({length:28},(_,i)=>back(27-i)):Array.from({length:28},(_,i)=>(span==="weeks"?new Date().getFullYear()+"-w":span==="months"?new Date().getFullYear()+"-m":span==="years"?"y":"f")+(i+1));
+    return el("div",{className:"pvgrid"},...ks.map(k=>{const d=el("i");if(keys[cells[k]])d.style.background=keys[cells[k]].c;return d}))}
+  if(v.style==="habits"){const hs=of("habit").slice(0,5),grid=el("div",{className:"pvgrid"});grid.style.gridTemplateColumns="repeat(7,1fr)";
+    hs.forEach(([,h])=>{for(let k=6;k>=0;k--){const d=el("i");if(h.days.includes(back(k)))d.style.background=c;grid.append(d)}});return hs.length?grid:big("0","habits")}
+  if(v.style==="graph"){const vals=Array.from({length:14},(_,i)=>v.log[back(13-i)]||0),max=Math.max(1,v.labels?v.labels.length:v.goal||10,...vals);
+    const pts=vals.map((x,i)=>x?i*100/13+","+(36-x/max*32):null).filter(Boolean),s=el("div",{className:"pv"});
+    s.innerHTML=pts.length?`<svg viewBox="-3 0 106 40"><polyline points="${pts.join(" ")}" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="2.5"/>`).join("")}</svg>`:"<small>No dots yet</small>";
+    const sv=s.querySelector("svg");if(sv){sv.querySelector("polyline").setAttribute("stroke",c);sv.querySelectorAll("circle").forEach(x=>x.setAttribute("fill",c))}return s}
+  if(v.style==="favs"){const d=new Date(),x=v.fav?.[d.getFullYear()+"-"+d.getMonth()];return big(x||"Add one",MON[d.getMonth()]+" favorite")}
+  if(v.style==="tips")return big($("week").textContent,"this week");
+  if(v.style==="mood")return big(["Rough","Meh","Okay","Good","Great"][n-1]||"How are you?","today");
+  if(v.style==="money")return big("$"+n.toLocaleString(),"today");
+  if(v.style==="number"||v.style==="amount")return big(n.toLocaleString(),"of "+g.toLocaleString());
+  if(v.style==="dots")return el("div",{className:"pvgrid"},...Array.from({length:28},(_,i)=>{const d=el("i");if(v.log[back(27-i)])d.style.background=c;return d}));
+  const pct=Math.min(100,n/g*100);
+  if(v.style==="bar"){const bar=el("i");bar.style.cssText=`width:${pct}%;background:${c}`;return el("div",{className:"pv"},el("b",{textContent:n+" / "+g}),el("div",{className:"bar"},bar))}
+  const ring=el("div",{className:"ring",textContent:n+"/"+g});ring.style.background=`radial-gradient(var(--card) 58%,transparent 60%),conic-gradient(${c} ${pct}%,var(--line) 0)`;return el("div",{className:"pv"},ring);
+}
+function trkCard(id,v){
+  const c=v.color||cfg().acc,today=iso(new Date());
+  const card=el("div",{className:"tcard",role:"button",tabIndex:0,ariaLabel:v.text},el("div",{className:"tchead"},icon(v.icon||"spark",c),el("b",{textContent:v.text})),trkPreview(v));
+  card.dataset.id=id;card.style.background=`linear-gradient(160deg,color-mix(in srgb,${c} 22%,var(--card)),var(--card) 75%)`;
+  if(["ring","bar","dots","number"].includes(v.style)){
+    card.append(el("button",{type:"button",className:"quick",textContent:"+",ariaLabel:"Add one to "+v.text,onclick:e=>{e.stopPropagation();const t=items[id];store(id,{...t,log:{...t.log,[today]:(t.log[today]||0)+1}});draw()}}))}
+  let t,at;const off=()=>clearTimeout(t);
+  card.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;at=[e.clientX,e.clientY];t=setTimeout(()=>{eatClick();bubbles(at[0],at[1],[["Open",()=>openTracker(id)],["Rename",()=>renameTracker(id)],["Color",()=>recolorTracker(id)],
+    ["Front",()=>{store(id,{...items[id],order:Math.min(0,...trackList().map(([,x])=>x.order??0))-1});draw()}],["Remove",()=>removeTracker(id)]]);const f=document.querySelector('.bubbles button[aria-label="Front"] small');if(f)f.textContent="Move first"},450)});
+  card.addEventListener("pointermove",e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>8)off()});
+  ["pointerup","pointercancel","pointerleave"].forEach(k=>card.addEventListener(k,off));
+  card.onclick=()=>openTracker(id);card.onkeydown=e=>{if(e.key==="Enter")openTracker(id)};
+  return card;
+}
+views.track=()=>{
+  if(trackOpen&&!items[trackOpen])trackOpen=null;
+  if(trackOpen){const id=trackOpen,v=items[id];opened.add(id);
+    const tile=trackerCards()[2+of("tracker").findIndex(([i])=>i===id)];
+    tile.querySelectorAll("button").forEach(b=>{if(b.classList.contains("del")||b.textContent==="More"||(b.textContent==="Close"&&b.classList.contains("chip")&&v.style!=="boxes"))b.remove()});
+    const nm=[...tile.querySelectorAll("label")].find(l=>l.textContent.trim().startsWith("Name"));
+    if(nm){const box=el("details",{className:"trkset",open:trkSet},el("summary",{textContent:"Settings"}));box.ontoggle=()=>trkSet=box.open;const rest=[];for(let n=nm;n;n=n.nextSibling)rest.push(n);nm.before(box);box.append(...rest)}
+    return [el("div",{className:"trktop"},el("button",{type:"button",className:"back",textContent:"‹ Trackers",onclick:()=>{trackOpen=null;showTips=false;draw();scrollTo(0,0)}})),tile,
+      el("button",{type:"button",className:"rmtrk",textContent:"Remove tracker",onclick:()=>removeTracker(id)})];}
+  const list=trackList();
+  return [el("h2",{textContent:"Trackers"}),el("div",{className:"tgrid"},...list.map(([id,v])=>trkCard(id,v)),
+      el("button",{type:"button",className:"tcard tadd",ariaLabel:"New tracker",onclick:()=>trackerSheet(TPRE)},el("i",{textContent:"+"}),el("small",{textContent:"New tracker"}))),
+    list.length?el("small",{className:"deskhint",textContent:"Tap to open. Hold to rename, recolor or remove."}):""];
 };
 // ---- Web: dots you connect ----
 let webSel=null,webLink=false;const webCam={x:0,y:0,k:1};
@@ -2580,7 +2664,7 @@ function draw(){
   if(loaded)of("tracker").forEach(([i,v])=>{const n={"Color boxes":"Year in color","Mood colors":"Mood"}[v.text];if(n&&v.style==="boxes")store(i,{...v,text:n})});
   if(!cfg().picfix&&loaded&&(!icol||got))setTimeout(()=>{if(!cfg().picfix){of("journal").forEach(([i,v])=>{if(v.pic&&v.nopic)store(i,{...v,nopic:false,tint:true})});store("settings",{...cfg(),picfix:true});draw()}});
   const NAMES={timer:"Focus",home:"Today",day:"My day",board:"Board",web:"Web",journal:"Journals",money:"Money",track:"Trackers",calendar:"Calendar",tasks:"Tasks",lists:"Lists",pet:"Pet",quests:"Quests",stickers:"Stickers",style:"Style"},MAIN=(cfg().bar||BAR).filter(n=>NAMES[n]);
-  const go=n=>{tab=n;sel=null;$("nav").classList.remove("open");draw();scrollTo(0,0)};
+  const go=n=>{tab=n;sel=null;trackOpen=null;if(n==="track")showTips=false;$("nav").classList.remove("open");draw();scrollTo(0,0)};
   const item=(n,name,on,fn)=>{const b=el("button",{textContent:name,onclick:fn});b.setAttribute("aria-pressed",on);b.prepend(icon(n));return b};
   $("nav").replaceChildren(...Object.keys(NAMES).filter(n=>!MAIN.includes(n)).map(n=>item(n,NAMES[n],n===tab,()=>go(n))));
   $("tabs").replaceChildren(...MAIN.map(n=>item(n,NAMES[n],n===tab,()=>go(n))),el("button",{type:"button",id:"plustab",textContent:"+",ariaLabel:"Add and more",onclick:()=>$("nav").classList.toggle("open")}));
