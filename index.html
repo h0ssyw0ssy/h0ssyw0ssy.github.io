@@ -500,6 +500,22 @@ li>.extras{flex-basis:auto;width:auto;margin:0}li>.extras:has(.xitem){flex-basis
 .fv .fhd{animation:fhead 7s ease-in-out infinite}@keyframes fhead{0%,55%,100%{rotate:0deg}65%,80%{rotate:6deg}}
 .fv .ftl{animation:ftail 3s ease-in-out infinite}@keyframes ftail{50%{rotate:6deg}}
 @media(prefers-reduced-motion:reduce){.fv *{animation:none!important}}
+/* cleaner, picture-tile menus */
+.menusheet>div{border-radius:30px 30px 0 0;padding-left:1rem;padding-right:1rem}
+.menusheet>div>.mhead{justify-content:center;min-height:44px}.mhead .mclose{position:absolute;left:0;background:none;font-size:1.8rem}.mhead b{font-size:1.05rem;padding:0 44px;text-align:center}
+.menusheet>div>:not(b,.mhead,.tiles,.picker,.cats,.sheetacts,.swatches,.row,.jpick,.bookcolors,small,input,textarea,.extras,.xbig){background:color-mix(in srgb,var(--ink) 6%,transparent);border:0;border-radius:18px;padding:.85rem 1rem;margin:0 0 .45rem}
+.menusheet>div>.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem .6rem;border:0;padding:.8rem 0;width:100%}
+.tiles>*{display:flex!important;flex-direction:column;align-items:center;gap:.45rem;background:none!important;border:0!important;padding:0!important;margin:0!important;color:var(--ink);font:600 .8rem system-ui,sans-serif!important;text-align:center;line-height:1.2;min-height:0;box-shadow:none!important}
+.tiles i{width:68px;height:68px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 8%,transparent)}.tiles i svg{width:30px;height:30px}
+/* shaped stickers */
+.stk.shp{filter:drop-shadow(0 4px 4px #0006);container-type:size;display:flex;align-items:center;justify-content:center;aspect-ratio:auto;border:0}
+.shp>div{position:relative;width:100cqmin;height:100cqmin}.shp b,.shp span{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%}.shp b{background:#fff}.shp span{inset:4.5%;overflow:hidden;display:block}
+.shp img{width:100%!important;height:100%!important;object-fit:cover;display:block;max-height:none!important}
+.placed .shp{aspect-ratio:1;height:auto}.xbadges>.shp,.xitem .shp{width:100%;height:100%;box-shadow:none}
+.stickers .scell{aspect-ratio:1;background:color-mix(in srgb,var(--ink) 7%,transparent);border:0;border-radius:22px;padding:.6rem}.stickers .scell .stk{width:100%;height:100%}
+.reader.crop{align-items:center;gap:.8rem;overflow:auto;z-index:40}.crop>.row{width:100%;justify-content:space-between;align-items:center}
+.sview{width:min(78vw,40vh);height:min(78vw,40vh);flex:none;touch-action:none;cursor:grab}.sview .stk{width:100%;height:100%}.sview img{pointer-events:none}.crop input[type=range]{width:80%;flex:none}
+.shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;width:100%;max-width:22rem}.shapes button{display:flex;flex-direction:column;align-items:center;gap:.3rem;background:none;border:2px solid transparent;border-radius:16px;padding:.5rem 0;margin:0;color:#f4eee2}.shapes button[aria-pressed=true]{border-color:#f4eee2}.shapes i{width:34px;height:34px;background:#f4eee2;-webkit-mask-size:contain;mask-size:contain}
 </style>
 </head>
 <body>
@@ -710,7 +726,7 @@ function editor(){
   const id=sel,note=v.t==="note"||v.t==="idea";
   const paper=note?text(v,id,{placeholder:"Write here",className:"writer "+(v.paper||"plain")}):v.t==="photo"?el("img",{src:v.img,alt:"Your photo",className:"writer"}):"";
   if(note)paper.style.backgroundColor=v.color;
-  return el("div",{className:"sheet"},paper,chip("Done",()=>{sel=null;folds.delete("edit");draw()}),chip("Remove",()=>removeFromBoard(id)),(()=>{const r=el("input",{type:"range",min:-25,max:25,value:v.tilt||0,ariaLabel:"Tilt"});r.oninput=()=>{const n=document.querySelector(`[data-pin="${id}"]`);if(n)n.style.rotate=r.value+"deg"};r.onchange=()=>{const t=+r.value;r.blur();set(id,{tilt:t})};return el("label",{className:"slide tilt"},el("span",{textContent:"Tilt"}),r)})(),extras(id),fold("edit","Style",
+  return el("div",{className:"sheet"},paper,chip("Done",()=>{sel=null;folds.delete("edit");draw()}),chip("Remove",()=>removeFromBoard(id)),v.t==="sticker-on"?chip("Shape and crop",()=>stickerEditor(v,o=>set(id,o))):"",(()=>{const r=el("input",{type:"range",min:-25,max:25,value:v.tilt||0,ariaLabel:"Tilt"});r.oninput=()=>{const n=document.querySelector(`[data-pin="${id}"]`);if(n)n.style.rotate=r.value+"deg"};r.onchange=()=>{const t=+r.value;r.blur();set(id,{tilt:t})};return el("label",{className:"slide tilt"},el("span",{textContent:"Tilt"}),r)})(),extras(id),fold("edit","Style",
     v.t==="photo"?chip("Shape and crop",()=>adjust(id,"img",draw)):"",
     pick("Pin",v.t==="sticker-on"||v.t==="decor"?["none","round","flat","tape","clip"]:["round","flat","tape","clip"],v.pin,x=>set(id,{pin:x})),
     chip("Pin color",()=>set(id,{pinColor:PINS[(PINS.indexOf(v.pinColor||PINS[0])+1)%6]})),
@@ -1337,7 +1353,50 @@ function pet(){
         mine.length>1?del(()=>{const rest=mine.filter(x=>x!==id),looks={...p.looks};delete looks[id];store("pet",{...p,mine:rest,cur:rest[0],kind:kindOf(rest[0]),out:p.out.filter(x=>x!==id),looks})}):"")),
     chip(on?"Take off the board":"Let "+L.name+" walk on the board",()=>save({out:on?p.out.filter(x=>x!==id):[...p.out,id],mine}))];
 }
-function sticker(s){return el("img",{src:s.img,alt:"Sticker",draggable:false,className:"stk"+(s.cut?" cut":"")})}
+// ---- picture-tile menus ----
+const TILE={"Note":["M5 4h14v11l-5 5H5zM19 15h-5v5M8 9h8M8 13h4","#e9a23b"],"Idea":["M9 18h6M10 21h4M12 3a6 6 0 00-3 11v1h6v-1a6 6 0 00-3-11z","#d9b23c"],"Photo":["M4 6h16v13H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.1","#3f9e76"],
+  "Sticker":["M5 3h14v12l-6 6H5zM19 15h-6v6M9 9h.1M15 9h.1M9 13q3 2 6 0","#d65a86"],"Tape":["M4 9l14-4 2 7-14 4zM8 9l1 4M14 7l1 4","#8b76d6"],"Decor":["M12 3l2.5 5.5 6 .7-4.500 4 1.300 6-5.300-3-5.300 3 1.300-6-4.500-4 6-.7z","#e5793d"],
+  "Journal":["M6 3h12v18H6zM9 3v18","#4c82c9"],"Sticky note":["M5 5h14v14H5zM9 10h6M9 14h4","#e9a23b"],"Tracker":["M5 19V11M12 19V5M19 19v-6","#3f9e76"],"Checklist":["M4 7l2 2 3-3M4 16l2 2 3-3M12 8h8M12 17h8","#4c82c9"],
+  "Decor and tape":["M12 3l2.5 5.5 6 .7-4.500 4 1.300 6-5.300-3-5.300 3 1.300-6-4.500-4 6-.7z","#e5793d"],"Drawing":["M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3","#8b76d6"],"Add a tab":["M4 8h10l6 4-6 4H4z","#d65a86"],"Edit tab":["M4 8h10l6 4-6 4H4z","#d65a86"],
+  "Bookmark this page":["M7 3h10v18l-5-4-5 4z","#c8535a"],"Remove bookmark":["M7 3h10v18l-5-4-5 4z","#c8535a"],"Little thing":["M12 3l2.5 5.5 6 .7-4.500 4 1.300 6-5.300-3-5.300 3 1.300-6-4.500-4 6-.7z","#e5793d"],
+  "Shift and tips":["M3 7h18v11H3zM12 10a2.5 2.5 0 100 5 2.5 2.5 0 000-5z","#3f9e76"],"Money spent or earned":["M12 3v18M16 7H10a3 3 0 000 6h4a3 3 0 010 6H8","#3f9e76"],"To-do":["M5 12l4 4 10-10","#4c82c9"],"Calendar plan":["M4 6h16v14H4zM4 10h16M8 3v5M16 3v5","#c8535a"],"Countdown":["M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2M9 2h6","#8b76d6"]};
+function tiles(card){
+  const found=[...card.children].filter(x=>x.matches(".act,label.chip")&&TILE[x.textContent]);if(found.length<3)return;
+  const grid=el("div",{className:"tiles"});found[0].before(grid);
+  found.forEach(b=>{const [d,col]=TILE[b.textContent],ic=el("i",{innerHTML:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`});ic.style.color=col;b.prepend(ic);grid.append(b)});
+}
+// ---- shaped stickers ----
+const SHAPES={circle:["Circle",'<circle cx="50" cy="50" r="50"/>'],rounded:["Rounded",'<rect width="100" height="100" rx="24"/>'],heart:["Heart",'<path d="M50 95C20 74 0 56 0 31C0 14 13 4 27 4C38 4 46 11 50 20C54 11 62 4 73 4C87 4 100 14 100 31C100 56 80 74 50 95Z"/>'],
+  star:["Star",'<path d="M50 1L64 33L99 37L73 61L80 96L50 78L20 96L27 61L1 37L36 33Z"/>'],hex:["Hexagon",'<path d="M25 4H75L100 50L75 96H25L0 50Z"/>'],arch:["Arch",'<path d="M6 100V48C6 21 26 0 50 0S94 21 94 48V100Z"/>'],
+  flower:["Flower",'<circle cx="50" cy="24" r="23"/><circle cx="75" cy="43" r="23"/><circle cx="66" cy="73" r="23"/><circle cx="34" cy="73" r="23"/><circle cx="25" cy="43" r="23"/><circle cx="50" cy="52" r="28"/>'],square:["Square",'<rect width="100" height="100" rx="4"/>']};
+const shapeMask=k=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${SHAPES[k][1]}</svg>`)}")`;
+const shapeOf=s=>SHAPES[s.shape]?s.shape:s.cut&&s.shape!=="none"?"circle":null;
+const look4=s=>{const o={img:s.img,cut:!!s.cut};for(const k of ["shape","zoom","px","py"])if(s[k]!=null)o[k]=s[k];return o};
+function sticker(s){
+  const k=shapeOf(s);if(!k)return el("img",{src:s.img,alt:"Sticker",draggable:false,className:"stk"+(s.cut?" cut":"")});
+  const box=el("div",{className:"stk shp"}),rim=el("b"),cut=el("span"),m=el("img",{src:s.img,alt:"Sticker",draggable:false});
+  for(const n of [rim,cut]){n.style.webkitMaskImage=n.style.maskImage=shapeMask(k)}
+  m.style.objectPosition=m.style.transformOrigin=`${s.px??50}% ${s.py??50}%`;m.style.transform=`scale(${s.zoom||1})`;cut.append(m);box.append(el("div",{},rim,cut));return box;
+}
+function stickerEditor(data,done,remove){
+  const v={shape:"circle",zoom:1,px:50,py:50,...data};if(v.shape==="none")v.shape="circle";
+  const view=el("div",{className:"sview"}),show=()=>view.replaceChildren(sticker(v));
+  const zoom=el("input",{type:"range",min:1,max:4,step:.02,value:v.zoom,ariaLabel:"Zoom"}),setZoom=z=>{v.zoom=Math.min(4,Math.max(1,z));zoom.value=v.zoom;show()};zoom.oninput=()=>setZoom(+zoom.value);
+  const fingers=new Map();let gap=0;
+  view.onpointerdown=e=>{e.preventDefault();view.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);gap=0};
+  view.onpointermove=e=>{const was=fingers.get(e.pointerId);if(!was)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);
+    if(fingers.size===2){const[a,b]=[...fingers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)setZoom(v.zoom*d/gap);gap=d;return}
+    const m=view.querySelector("img"),W=view.clientWidth,cover=Math.max(1,(m.naturalWidth||1)/(m.naturalHeight||1)),tall=Math.max(1,(m.naturalHeight||1)/(m.naturalWidth||1));
+    const move=(p,d,room)=>room>1?Math.min(100,Math.max(0,p-d/room*100)):p;
+    v.px=move(v.px,e.clientX-was[0],W*(cover*v.zoom-1));v.py=move(v.py,e.clientY-was[1],W*(tall*v.zoom-1));show()};
+  view.onpointerup=view.onpointercancel=e=>{fingers.delete(e.pointerId);gap=0};
+  const shapes=el("div",{className:"shapes"},...Object.entries(SHAPES).map(([k,[name]])=>{const b=el("button",{type:"button",ariaLabel:name,onclick:()=>{v.shape=k;mark();show()}},el("i"),el("small",{textContent:name}));b.dataset.k=k;b.firstChild.style.webkitMaskImage=b.firstChild.style.maskImage=shapeMask(k);return b}));
+  const mark=()=>shapes.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===v.shape));
+  const box=el("div",{className:"reader studio crop"},el("div",{className:"row"},chip("Cancel",()=>box.remove()),el("b",{textContent:"Sticker"}),chip("Save",()=>{box.remove();done(look4(v))})),
+    view,el("small",{textContent:"Drag to move it. Pinch or slide to zoom."}),zoom,shapes,remove?del(()=>{box.remove();remove()}):"");
+  mark();show();document.body.append(box);
+}
+
 function tabStrip(pages,turn){
   const list=pages.map(([,v],i)=>({v,n:i+1})).filter(x=>x.v.tab||x.v.mark);
   if(!list.length)return "";
@@ -1403,13 +1462,13 @@ function pageThings(id,v,sheet,a){
 }
 function chooseSticker(done){
   const list=of("sticker"),box=el("div",{className:"reader studio"},el("div",{className:"row"},chip("Cancel",()=>box.remove())),
-    list.length?el("div",{className:"stickers"},...list.map(([,v])=>el("button",{onclick:()=>{box.remove();done({img:v.img,cut:!!v.cut})}},sticker(v)))):el("p",{textContent:"No stickers yet. Make one in Menu, then Stickers."}));
+    list.length?el("div",{className:"stickers"},...list.map(([,v])=>el("button",{onclick:()=>{box.remove();done(look4(v))}},sticker(v)))):el("p",{textContent:"No stickers yet. Make one in Menu, then Stickers."}));
   document.body.append(box);
 }
 function stickers(){
-  return [el("h1",{textContent:"Stickers"}),el("div",{className:"row"},chip("Draw one",()=>sketch(360,360,null,img=>add({t:"sticker",img}))),photoBtn("Make from photo",img=>add({t:"sticker",img,cut:true}))),
+  return [el("h1",{textContent:"Stickers"}),el("div",{className:"row"},chip("Draw one",()=>sketch(360,360,null,img=>add({t:"sticker",img}))),photoBtn("Make from photo",img=>stickerEditor({img,cut:true},o=>add({t:"sticker",...o})))),
     el("small",{textContent:"Put them on your board or journal pages."}),
-    el("div",{className:"stickers"},...of("sticker").map(([id,v])=>el("div",{className:"tile"},sticker(v),del(()=>store(id)))))];
+    el("div",{className:"stickers"},...of("sticker").map(([id,v])=>el("button",{type:"button",className:"scell",ariaLabel:"Edit sticker",onclick:()=>stickerEditor(v,o=>{store(id,{t:"sticker",...o});draw()},()=>{store(id);draw()})},sticker(v))))];
 }
 function walkers(){
   const p=getPet(),out=p.out.filter(n=>DEF[kindOf(n)]),t=12+out.length*4;
@@ -1841,7 +1900,7 @@ function menuSheet(title,nodes){
   back.addEventListener("click",e=>{sure=e.target.textContent==="Tap to confirm"},true);
   back.onclick=e=>{const b=e.target.closest("button");if(e.target===back||(b&&(!b.classList.contains("del")||sure)))back.remove()};
   back.onchange=()=>setTimeout(()=>back.remove());
-  document.body.append(back);
+  tiles(card);document.body.append(back);
 }
 const act=(t,fn)=>el("button",{type:"button",className:"act",textContent:t,onclick:fn});
 function quickNote(o={t:"note",text:"",color:"#ffe873"}){pin(o);sel=onBoard().map(([i])=>i).sort().pop();tab="board";draw()}
@@ -2036,6 +2095,7 @@ const WEBC=["#8ab4ff","#7ee0c0","#ffd27a","#ff9bb0","#c9a4ff","#f4f1ea"];
 // ---- little extras you can stick on anything ----
 function extraFace(v){
   if(v.kind==="note")return el("span",{className:"xnote",textContent:v.text||"Note"});
+  if(v.kind==="sticker")return sticker(v);
   if(v.kind==="thing"){const d=el("span",{className:"xthing"});d.innerHTML=DECOR[v.thing]||"";return d}
   return el("img",{src:v.img,alt:v.kind==="draw"?"Drawing":v.kind==="sticker"?"Sticker":"Photo",draggable:false,className:v.kind==="sticker"?"xsticker":"xpic"});
 }
@@ -2047,7 +2107,7 @@ function extras(host,after=draw){
     t.onchange=keep;menuSheet("Note",[t,act("Save",keep),id?act("Remove",()=>{store(id);id=null;t.value="";paint();after()}):""]);t.focus()};
   const open=(id,v)=>v.kind==="note"?note(id,v):menuSheet("",[el("div",{className:"xbig"},extraFace(v)),act("Remove",()=>{store(id);paint();after()})]);
   const menu=()=>menuSheet("Add",[act("Note",()=>setTimeout(()=>note())),photoBtn("Photo",img=>make({kind:"photo",img})),
-    act("Sticker",()=>chooseSticker(x=>make({kind:"sticker",img:x.img}))),act("Drawing",()=>sketch(360,360,null,img=>make({kind:"draw",img}))),
+    act("Sticker",()=>chooseSticker(x=>make({kind:"sticker",...x}))),act("Drawing",()=>sketch(360,360,null,img=>make({kind:"draw",img}))),
     act("Little thing",()=>setTimeout(()=>decorPicker("Pick a little thing",k=>make({kind:"thing",thing:k}))))]);
   const paint=()=>{const plus=el("button",{type:"button",className:"xadd",textContent:"+ Add",ariaLabel:"Add a note or picture",onclick:menu});
     box.replaceChildren(...of("extra",host).map(([id,v])=>el("button",{type:"button",className:"xitem",ariaLabel:"Open "+v.kind,onclick:()=>open(id,v)},extraFace(v))),plus)};
