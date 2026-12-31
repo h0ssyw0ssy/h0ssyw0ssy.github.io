@@ -2763,6 +2763,7 @@ function draw(){
   const same=shown===tab,keep=scrollY,sides=()=>[...document.querySelectorAll("main .presets,main .row")].filter(x=>x.offsetParent),was=same?sides().map(x=>x.scrollLeft):[];
   document.querySelectorAll("#v-journal .shelf").forEach(r=>{if(r.offsetParent)shelfAt[r.dataset.stack]=r.scrollLeft});shown=tab;
   theme();
+  if(!game().gift1&&loaded&&(!icol||got))setTimeout(()=>{const g=game();if(!g.gift1){store("game",{...g,pts:g.pts+500,gift1:true});draw();toast("500 points added")}});
   if(!cfg().shop2&&loaded&&(!icol||got))setTimeout(()=>{if(!cfg().shop2){shopKeep();draw()}});
   if(loaded)of("tracker").forEach(([i,v])=>{const n={"Color boxes":"Year in color","Mood colors":"Mood"}[v.text];if(n&&v.style==="boxes")store(i,{...v,text:n})});
   if(!cfg().picfix&&loaded&&(!icol||got))setTimeout(()=>{if(!cfg().picfix){of("journal").forEach(([i,v])=>{if(v.pic&&v.nopic)store(i,{...v,nopic:false,tint:true})});store("settings",{...cfg(),picfix:true});draw()}});
