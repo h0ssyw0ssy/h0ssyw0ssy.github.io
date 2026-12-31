@@ -540,7 +540,7 @@ nav.open button .ic{width:54px;height:54px;border-radius:50%;background:#f5f4f2;
 .bxh{font-size:.62rem;color:var(--mut);text-align:center}.bxnav{justify-content:center;align-items:center}
 .bxkey{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}.bxkey button{display:flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);padding:.3rem .65rem;margin:0;font-size:.76rem;min-height:0}.bxkey i{width:14px;height:14px;border-radius:4px}.bxkey button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,transparent)}
 .bxedit{display:flex;gap:.4rem;align-items:center;margin:.35rem 0}.bxedit input[type=color]{width:44px;flex:none;padding:2px}.bxedit input:not([type=color]){flex:1;min-width:0}
-.desk.many .laid{zoom:.8}.desk.many .laid small{display:none}</style>
+.desk.many .laid{zoom:.8}.desk.many .laid small{display:none}.book.tinted .ph{inset:5% 5% 5% 14%;width:81%!important;height:90%!important;margin:0;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px #0004}</style>
 </head>
 <body>
 <main>
@@ -1996,7 +1996,7 @@ function deskEditor(){
       v.kind==="frame"?photoBtn("Photo",img=>up({ref:add({t:"pimg",img})})):"",chip("Remove",()=>{if(v.kind==="frame"&&v.ref&&!of("deskit").some(([i,x])=>i!==id&&x.ref===v.ref))store(v.ref);store(id);dsel=null;draw()})));
 }
 const wide=k=>k==="lights"||k==="bunting"?{w:220,h:80}:{w:100,h:110};
-function cover(j){const c=el("button",{type:"button",className:"book "+(j.design||"classic"),ariaLabel:j.name});c.style.backgroundColor=j.color;if(j.pic&&!j.nopic)c.append(photo(j.pic,{...j,shape:"full"}));if(j.art)c.append(el("img",{src:j.art,alt:"",className:"art"}));return c}
+function cover(j){const c=el("button",{type:"button",className:"book "+(j.design||"classic"),ariaLabel:j.name});c.style.backgroundColor=j.color;if(j.tint)c.classList.add("tinted");if(j.pic&&!j.nopic)c.append(photo(j.pic,{...j,shape:"full"}));if(j.art)c.append(el("img",{src:j.art,alt:"",className:"art"}));return c}
 let book=null,at=0,two=false;
 function openBook(id){book=id;at=0;page()}
 function page(dir){
@@ -2014,7 +2014,7 @@ function page(dir){
     const nm=el("input",{value:j.name,maxLength:30,placeholder:"Journal name",ariaLabel:"Journal name"});nm.onchange=()=>{const n=nm.value.trim();if(n)store(jid,{...items[jid],name:n});nm.blur();page()};
     tools.push(el("label",{className:"field"},el("small",{textContent:"Name"}),nm));
     const st=el("input",{value:j.stack||"",placeholder:"None (School, Work...)",ariaLabel:"Stack"});st.onchange=()=>{store(jid,{...items[jid],stack:st.value.trim()});st.blur();page()};
-    {const paintBook=c=>{store(jid,{...items[jid],color:c,nopic:true});page()};const any=el("input",{type:"color",value:j.color||"#3d4f43",ariaLabel:"Any book color"});any.onchange=()=>{const c=any.value;any.blur();paintBook(c)};
+    {const paintBook=c=>{store(jid,{...items[jid],color:c,tint:true});page()};const any=el("input",{type:"color",value:j.color||"#3d4f43",ariaLabel:"Any book color"});any.onchange=()=>{const c=any.value;any.blur();paintBook(c)};
     tools.push(el("small",{textContent:"Book color"}),el("div",{className:"bookcolors"},...["#1d1d1f","#f2ede3","#8e2f35","#b5651d","#3d4f43","#2f5d8a","#5b4a7a","#c2557a"].map(c=>{const b=el("button",{type:"button",className:"sw",ariaLabel:"Book color "+c,onclick:()=>paintBook(c)});b.style.background=c;return b}),any));
     if(j.pic)tools.push(chip(j.nopic?"Show cover photo":"Hide cover photo",()=>{store(jid,{...items[jid],nopic:!j.nopic});page()}))}
     tools.push(extras(jid,page),el("label",{className:"field"},el("small",{textContent:"Shelf"}),st),chip(j.on?"Take off board":"Put on board",()=>{store(jid,{...items[jid],on:!j.on});page()}),chip("Draw on cover",()=>sketch(300,450,j.art,u=>{store(jid,{...items[jid],art:u});page()})),photoBtn("Cover photo",img=>{store(jid,{...items[jid],nopic:false,pic:img,zoom:1,px:50,py:50});page();adjust(jid,"pic",page)}),...(j.pic?[chip("Adjust photo",()=>adjust(jid,"pic",page))]:[]),pick("Cover",DESIGNS,j.design,x=>{store(jid,{...j,design:x});page()}),pick("Paper",["lined","dots","grid","plain"],j.paper,x=>{store(jid,{...j,paper:x});page()}),del(()=>{of("page",jid).forEach(([i])=>store(i));store(jid);book=null;document.querySelector(".reader").remove()}));
@@ -2446,6 +2446,7 @@ function draw(){
   const same=shown===tab,keep=scrollY,sides=()=>[...document.querySelectorAll("main .presets,main .row")].filter(x=>x.offsetParent),was=same?sides().map(x=>x.scrollLeft):[];
   document.querySelectorAll("#v-journal .shelf").forEach(r=>{if(r.offsetParent)shelfAt[r.dataset.stack]=r.scrollLeft});shown=tab;
   theme();
+  if(!cfg().picfix&&loaded&&(!icol||got))setTimeout(()=>{if(!cfg().picfix){of("journal").forEach(([i,v])=>{if(v.pic&&v.nopic)store(i,{...v,nopic:false,tint:true})});store("settings",{...cfg(),picfix:true});draw()}});
   const NAMES={timer:"Focus",home:"Today",day:"My day",board:"Board",web:"Web",journal:"Journals",money:"Money",track:"Trackers",calendar:"Calendar",tasks:"Tasks",lists:"Lists",pet:"Pet",quests:"Quests",stickers:"Stickers",style:"Style"},MAIN=(cfg().bar||BAR).filter(n=>NAMES[n]);
   const go=n=>{tab=n;sel=null;$("nav").classList.remove("open");draw();scrollTo(0,0)};
   const item=(n,name,on,fn)=>{const b=el("button",{textContent:name,onclick:fn});b.setAttribute("aria-pressed",on);b.prepend(icon(n));return b};
