@@ -485,6 +485,13 @@ li>.extras{flex-basis:auto;width:auto;margin:0}li>.extras:has(.xitem){flex-basis
 .spread .leaf,.spread .leaf:first-child,.spread .leaf:nth-child(2){border:0;border-radius:12px;box-shadow:0 8px 22px -8px #000a;padding:.8rem .9rem 1.4rem}
 .spread .ptitle{font-size:1rem}.spread .leaf textarea{font-size:.95rem}
 @media(max-width:600px){.spread{flex-direction:column}.spread .leaf{min-height:0;max-width:none;height:auto;flex:1 1 0;border-left:6px solid var(--cover)!important}.spread .sticky{width:8.5rem}}
+/* typing popups sit at the top, clear of the keyboard */
+.menusheet:has(input:not([type=file]):not([type=color]):not([type=range]):not([type=checkbox]),textarea){align-items:flex-start}
+.menusheet:has(input:not([type=file]):not([type=color]):not([type=range]):not([type=checkbox]),textarea)>div{border-radius:0 0 24px 24px;max-height:55vh;max-height:55dvh;padding-top:calc(1rem + env(safe-area-inset-top,0px));animation:drop .2s ease-out}
+.menusheet>div>.mhead{top:-1rem}
+.sheet.typing{top:0!important;bottom:auto!important;max-height:55vh;max-height:55dvh;border-radius:0 0 24px 24px;padding-top:calc(.8rem + env(safe-area-inset-top,0px))}
+.sheet.typing textarea.writer{height:22vh;min-height:0}
+@keyframes drop{from{transform:translateY(-40%);opacity:0}}
 </style>
 </head>
 <body>
@@ -2050,6 +2057,8 @@ function barEditor(){
   const names={home:"Today",day:"My day",board:"Board",web:"Web",journal:"Journals",money:"Money",track:"Trackers",calendar:"Calendar",tasks:"Tasks",lists:"Lists",pet:"Pet",quests:"Quests",stickers:"Stickers",timer:"Focus",style:"Style"},now=cfg().bar||BAR;
   return [el("h2",{textContent:"Bottom bar"}),el("small",{textContent:"Pick up to 6. They line up in the order you tap them."}),el("div",{className:"row"},...Object.entries(names).map(([n,label])=>{const b=chip(label,()=>{const next=now.includes(n)?now.filter(x=>x!==n):[...now,n];if(next.length>6)return toast("Take one off first");if(!next.length)return;store("settings",{...cfg(),bar:next});draw()});b.setAttribute("aria-pressed",now.includes(n));return b}))];
 }
+document.addEventListener("focusin",e=>{if(e.target.matches('input:not([type=file]):not([type=color]):not([type=range]):not([type=checkbox]),textarea'))e.target.closest(".sheet")?.classList.add("typing")});
+document.addEventListener("focusout",e=>{const s=e.target.closest?.(".sheet.typing");if(s)setTimeout(()=>{if(!s.contains(document.activeElement))s.classList.remove("typing")},300)});
 let shown=null;
 function draw(){
   const same=shown===tab,keep=scrollY,sides=()=>[...document.querySelectorAll("main .presets,main .row")].filter(x=>x.offsetParent),was=same?sides().map(x=>x.scrollLeft):[];
