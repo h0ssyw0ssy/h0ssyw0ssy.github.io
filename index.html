@@ -474,6 +474,17 @@ li>.extras{flex-basis:auto;width:auto;margin:0}li>.extras:has(.xitem){flex-basis
 .outspot>.slot{flex:none;width:96px}.outspot .book{width:96px}.outspot>small{max-width:84px;text-align:center;align-self:center;opacity:.6}.outspot.into{outline:2px dashed var(--acc)}
 .srow .look{margin-left:auto;font-size:.8rem;opacity:.75}b.sname{font-size:1.05rem}
 .bookcolors{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.bookcolors .sw{width:34px;height:34px;min-height:0;border-radius:50%;border:2px solid #fff4;padding:0;margin:0}.bookcolors input{width:44px;height:34px;padding:0}
+.menusheet>div>.mhead{display:flex;align-items:center;justify-content:space-between;gap:.5rem;position:sticky;top:-1rem;z-index:2;background:var(--card);padding:.2rem 0;border:0}
+.mhead .mclose{flex:none;width:38px;height:38px;min-height:0;border:0;border-radius:50%;margin:0;padding:0;font-size:1.5rem;line-height:1;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.menusheet>div>.jpick{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;border:0;padding:.6rem 0}.jpick>button{background:none;border:0;padding:0;margin:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:.3rem}.jpick .book{width:100%;max-width:92px;pointer-events:none}
+.slide.tilt{display:flex;align-items:center;gap:.6rem;width:100%}.slide.tilt input{flex:1}
+.stickbtns{display:flex;justify-content:space-between}
+.jname{align-self:center;display:flex;align-items:baseline;gap:.5rem;background:none;border:0;color:#f4eee2;margin:.2rem 0 0;padding:.3rem .6rem;max-width:100%}.jname b{font:600 1.05rem Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jname small{opacity:.55;text-decoration:underline}
+/* cleaner two page view */
+.spread{gap:8px;padding:0;background:none;box-shadow:none;border-radius:0;height:100%;max-height:none}.spread::after{display:none}
+.spread .leaf,.spread .leaf:first-child,.spread .leaf:nth-child(2){border:0;border-radius:12px;box-shadow:0 8px 22px -8px #000a;padding:.8rem .9rem 1.4rem}
+.spread .ptitle{font-size:1rem}.spread .leaf textarea{font-size:.95rem}
+@media(max-width:600px){.spread{flex-direction:column}.spread .leaf{min-height:0;max-width:none;height:auto;flex:1 1 0;border-left:6px solid var(--cover)!important}.spread .sticky{width:8.5rem}}
 </style>
 </head>
 <body>
@@ -660,12 +671,12 @@ function board(){
     Object.assign(d.style,{left:v.x*(760-W)+"px",top:v.y+"px",width:W+"px",height:H?H+"px":""});
     nodes[id]=d;
     if(v.t==="note"||v.t==="idea"){const n=el("button",{className:"note mini-note "+(v.paper||"plain"),textContent:v.text||"Tap to write",onclick:()=>{sel=id;draw()}});n.style.backgroundColor=v.color;d.append(n)}
-    else if(v.t==="photo"){d.append(photo(v.img,v));d.style.rotate=(v.tilt||0)+"deg"}
+    else if(v.t==="photo")d.append(photo(v.img,v));
     else if(v.t==="journal"){const c=cover(v);c.onclick=()=>openBook(id);d.append(el("small",{className:"title",textContent:v.name}),c)}
     else if(v.t==="sticker-on")d.append(sticker(v));
     else if(v.t==="decor"){d.append(el("div",{className:"decor",innerHTML:DECOR[v.kind]||""}));if(v.color)d.style.setProperty("--c",v.color)}
     else{const t=el("div",{className:"tape"});t.style.backgroundColor=v.color||"#d8c9a3";d.append(t)}
-    d.append(head,size,badges(id));
+    d.append(head,size,badges(id));d.dataset.pin=id;if(v.tilt)d.style.rotate=v.tilt+"deg";
     drag(d,d,(ox,oy,dx,dy,w)=>{d.style.left=Math.min(760-w,Math.max(0,ox+dx))+"px";d.style.top=Math.max(0,oy+dy)+"px";lines();showBin()},moved=>{
       const drop=moved&&overBin();bin?.remove();bin=null;
       if(drop)removeFromBoard(id);else if(moved)set(id,{x:d.offsetLeft/(760-d.offsetWidth||1),y:d.offsetTop});else if(v.t==="journal")openBook(id);else{sel=id;draw()}},()=>cur);
@@ -684,7 +695,7 @@ function editor(){
   const id=sel,note=v.t==="note"||v.t==="idea";
   const paper=note?text(v,id,{placeholder:"Write here",className:"writer "+(v.paper||"plain")}):v.t==="photo"?el("img",{src:v.img,alt:"Your photo",className:"writer"}):"";
   if(note)paper.style.backgroundColor=v.color;
-  return el("div",{className:"sheet"},paper,chip("Done",()=>{sel=null;folds.delete("edit");draw()}),chip("Remove",()=>removeFromBoard(id)),extras(id),fold("edit","Style",
+  return el("div",{className:"sheet"},paper,chip("Done",()=>{sel=null;folds.delete("edit");draw()}),chip("Remove",()=>removeFromBoard(id)),(()=>{const r=el("input",{type:"range",min:-25,max:25,value:v.tilt||0,ariaLabel:"Tilt"});r.oninput=()=>{const n=document.querySelector(`[data-pin="${id}"]`);if(n)n.style.rotate=r.value+"deg"};r.onchange=()=>{const t=+r.value;r.blur();set(id,{tilt:t})};return el("label",{className:"slide tilt"},el("span",{textContent:"Tilt"}),r)})(),extras(id),fold("edit","Style",
     v.t==="photo"?chip("Shape and crop",()=>adjust(id,"img",draw)):"",
     pick("Pin",v.t==="sticker-on"||v.t==="decor"?["none","round","flat","tape","clip"]:["round","flat","tape","clip"],v.pin,x=>set(id,{pin:x})),
     chip("Pin color",()=>set(id,{pinColor:PINS[(PINS.indexOf(v.pinColor||PINS[0])+1)%6]})),
@@ -1673,7 +1684,7 @@ function page(dir){
     tools.push(pick("Page",["lined","dots","grid","plain","cornell"],v.paper||j.paper,x=>up({paper:x})));
     (v.sticks||[]).forEach((s,n)=>{
       const save=o=>{const l=sticks();o?Object.assign(l[n],o):l.splice(n,1);store(id,{...items[id],text:a.value,sticks:l})};
-      const t=el("textarea",{value:s.text,placeholder:"Sticky"}),bar=el("div",{className:"grab",textContent:"Move"}),x=el("button",{className:"mini",textContent:"Remove",onclick:()=>{save();page()}}),d=el("div",{className:"sticky"},bar,t,x);
+      const t=el("textarea",{value:s.text,placeholder:"Sticky"}),bar=el("div",{className:"grab",textContent:"Move"}),x=el("button",{className:"mini",textContent:"Remove",onclick:()=>{save();page()}}),turn=el("button",{type:"button",className:"mini",textContent:"Tilt",onclick:()=>{const a2=[-10,-2,6,12],now=sticks()[n].tilt??-2;save({tilt:a2.find(z=>z>now)??a2[0]});d.style.transform=`rotate(${sticks()[n].tilt}deg)`}}),d=el("div",{className:"sticky"},bar,t,el("div",{className:"stickbtns"},turn,x));d.style.transform=`rotate(${s.tilt??-2}deg)`;
       Object.assign(d.style,{left:s.x+"%",top:s.y+"%",background:s.color});t.onchange=()=>save({text:t.value});
       drag(bar,d,(ox,oy,dx,dy,w,hh)=>{d.style.left=Math.min(100-w/sheet.clientWidth*100,Math.max(0,(ox+dx)/sheet.clientWidth*100))+"%";d.style.top=Math.min(85,Math.max(0,(oy+dy)/sheet.clientHeight*100))+"%"},m=>{if(m)save({x:parseFloat(d.style.left),y:parseFloat(d.style.top)})});
       sheet.append(d)});
@@ -1687,8 +1698,8 @@ function page(dir){
     return sheet;};
     body=build(p,tools);
     if(two){
-      const right=pages[at]?build(pages[at],[]):el("button",{className:"leaf blank",textContent:"Tap to add a page",onclick:()=>{add({t:"page",p:jid,text:"",date:iso(new Date())});page()}});
-      body.append(el("span",{className:"pgno",textContent:at}));right.append(el("span",{className:"pgno",textContent:at+1}));
+      const left=body,right=pages[at]?build(pages[at],[]):el("button",{className:"leaf blank",textContent:"Tap to add a page",onclick:()=>{add({t:"page",p:jid,text:"",date:iso(new Date())});page()}});
+      body=left;body.append(el("span",{className:"pgno",textContent:at}));right.append(el("span",{className:"pgno",textContent:at+1}));
       body=el("div",{className:"spread"},body,right);body.style.setProperty("--cover",j.color);
     }
     tools.splice(3,0,chip(two?"One page":"Two pages",()=>{document.activeElement.blur();two=!two;page()}));
@@ -1696,13 +1707,13 @@ function page(dir){
   const stage=el("div",{className:"stage "+(dir||"")},body);let sx=null;
   stage.onpointerdown=e=>sx=e.target.closest(".grab,.placed,.sticky,input")||e.target===document.activeElement?null:e.clientX;
   stage.onpointerup=e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50)go(e.clientX<sx?1:-1)};
-  document.body.append(el("div",{className:"reader"},el("div",{className:"row"},...tools.slice(0,p?4:2),chip("Options",()=>menuSheet(p?"This page":"This journal",tools.slice(p?4:2)))),tabStrip(pages,turn),stage,el("div",{className:"row turn"},chip("Back",()=>go(-1)),el("small",{textContent:at?(two&&pages[at]?"Pages "+at+"-"+(at+1):"Page "+at)+" of "+pages.length:"Cover"}),chip("Next",()=>go(1)))));
+  document.body.append(el("div",{className:"reader"},el("div",{className:"row"},...tools.slice(0,p?4:2),chip("Options",()=>menuSheet(p?"This page":"This journal",tools.slice(p?4:2)))),el("button",{type:"button",className:"jname",ariaLabel:"Rename journal",onclick:()=>renameJournal(jid,page)},el("b",{textContent:j.name}),el("small",{textContent:"Rename"})),tabStrip(pages,turn),stage,el("div",{className:"row turn"},chip("Back",()=>go(-1)),el("small",{textContent:at?(two&&pages[at]?"Pages "+at+"-"+(at+1):"Page "+at)+" of "+pages.length:"Cover"}),chip("Next",()=>go(1)))));
 }
 const folds=new Set();
 function fold(key,label,...kids){const d=el("details",{className:"fold",open:folds.has(key)},el("summary",{textContent:label}),...kids.filter(Boolean));d.ontoggle=()=>d.open?folds.add(key):folds.delete(key);return d}
 function menuSheet(title,nodes){
   document.querySelector(".menusheet")?.remove();
-  const back=el("div",{className:"menusheet"}),card=el("div",{},el("b",{textContent:title}),...nodes);let sure=false;back.append(card);
+  const back=el("div",{className:"menusheet"}),card=el("div",{},el("div",{className:"mhead"},el("b",{textContent:title}),el("button",{type:"button",className:"mclose",textContent:"\u00d7",ariaLabel:"Close"})),...nodes);let sure=false;back.append(card);
   back.addEventListener("click",e=>{sure=e.target.textContent==="Tap to confirm"},true);
   back.onclick=e=>{const b=e.target.closest("button");if(e.target===back||(b&&(!b.classList.contains("del")||sure)))back.remove()};
   back.onchange=()=>setTimeout(()=>back.remove());
@@ -1714,7 +1725,7 @@ function jump(t,key,s){tab=t;if(s)sect=s;folds.add(key);sel=null;draw();document
 function plus(){
   if(tab==="board"){
     const off=of("journal").filter(([,v])=>!v.on);
-    return menuSheet("Add to board",[act("Note",()=>quickNote()),act("Idea",()=>quickNote({t:"idea",text:"",color:"#ffffff"})),photoBtn("Photo",img=>pin({t:"photo",img})),act("Sticker",()=>chooseSticker(x=>pin({t:"sticker-on",...x,w:110,h:110}))),act("Tape",()=>pin({t:"decal",color:"#d9c2ff",pin:"flat"})),act("Decor",()=>decorPicker("Decor for your board",k=>pin({t:"decor",kind:k,w:100,h:110}),SHOP.filter(([a,k])=>a==="decor"&&owns(a,k)&&!BITS[k]).map(([,k,name])=>act(name,()=>pin({t:"decor",kind:k,...wide(k)}))))),...off.map(([i,v])=>act("Journal: "+v.name,()=>set(i,{on:true,x:.4,y:40})))]);
+    return menuSheet("Add to board",[act("Note",()=>quickNote()),act("Idea",()=>quickNote({t:"idea",text:"",color:"#ffffff"})),photoBtn("Photo",img=>pin({t:"photo",img})),act("Sticker",()=>chooseSticker(x=>pin({t:"sticker-on",...x,w:110,h:110}))),act("Tape",()=>pin({t:"decal",color:"#d9c2ff",pin:"flat"})),act("Decor",()=>decorPicker("Decor for your board",k=>pin({t:"decor",kind:k,w:100,h:110}),SHOP.filter(([a,k])=>a==="decor"&&owns(a,k)&&!BITS[k]).map(([,k,name])=>act(name,()=>pin({t:"decor",kind:k,...wide(k)}))))),off.length?act("Journal",()=>setTimeout(()=>menuSheet("Which journal?",[el("div",{className:"jpick"},...off.map(([i,v])=>{const b=el("button",{type:"button",onclick:()=>set(i,{on:true,x:.4,y:40})},cover(v),el("small",{textContent:v.name}));b.querySelector(".book").tabIndex=-1;return b}))]))):""]);
   }
   menuSheet("Add",[act("Note",()=>quickNote()),act("Shift and tips",()=>jump("money","shift","Work")),act("Money spent or earned",()=>jump("money","txn","Overview")),act("To-do",()=>{tab="tasks";draw();document.querySelector("#v-tasks input")?.focus()}),act("Calendar plan",()=>jump("calendar","event")),act("Countdown",()=>jump("home","count"))]);
 }
