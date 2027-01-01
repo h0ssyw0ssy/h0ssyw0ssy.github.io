@@ -699,6 +699,8 @@ input.cpick{-webkit-appearance:none;appearance:none;flex:none;width:46px;height:
 input.cpick{width:46px!important;min-width:46px!important;max-width:46px;height:36px!important}
 .sdots input.cpick{width:100%!important;min-width:0!important;max-width:none;height:auto!important}
 .reader.studio .row{flex-wrap:wrap!important;justify-content:center;overflow:visible}
+.jstudio .trybook.movable{touch-action:none;cursor:grab}.jstudio .trybook.movable *{pointer-events:none}
+.sfit{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem}.sfit:empty{display:none}.sfit small{width:100%;text-align:center;opacity:.65;font-weight:700}.sfit input[type=range]{flex:1;min-width:0;height:36px}.sfit button{border:0;border-radius:99px;background:#ffffff1c;color:#fff;font-weight:700;padding:.5rem .9rem}
 </style>
 </head>
 <body>
@@ -2657,7 +2659,11 @@ function studio(id){
   const d=old?{...old}:{t:"journal",name:"",color:"#3d4f43",design:"classic",paper:"lined",tint:true,noname:!!cfg().nonames};
   document.querySelector(".jstudio")?.remove();
   const box=el("div",{className:"jstudio"}),view=el("div",{className:"trybook"}),choices=el("div",{});
-  const shut=()=>box.remove();
+  const shut=()=>box.remove(),fit=el("div",{className:"sfit"});
+  let from=null;
+  view.addEventListener("pointerdown",e=>{const b=e.target.closest(".trybook")&&view.querySelector(".book");if(!b||!d.pic||d.nopic)return;e.preventDefault();const r=b.getBoundingClientRect();from=[e.clientX,e.clientY,d.px??50,d.py??50,r.width,r.height];view.setPointerCapture?.(e.pointerId)});
+  view.addEventListener("pointermove",e=>{if(!from)return;const [x,y,px,py,w,h]=from,k=Math.max(1,(d.zoom||1)-.3),clamp=n=>Math.round(Math.max(0,Math.min(100,n)));d.px=clamp(px-(e.clientX-x)/w*100/k);d.py=clamp(py-(e.clientY-y)/h*100/k);preview()});
+  ["pointerup","pointercancel"].forEach(n=>view.addEventListener(n,()=>from=null));
   const preview=()=>{const v={...d,name:d.name||"Journal"};view.replaceChildren(cover(v),spine(v));[...view.children].forEach(x=>x.tabIndex=-1)};
   const name=el("input",{value:d.name,maxLength:30,placeholder:"Name your journal",ariaLabel:"Journal name",enterKeyHint:"done"});
   name.oninput=()=>{d.name=name.value;preview()};name.onkeydown=e=>{if(e.key==="Enter")name.blur()};
@@ -2676,8 +2682,12 @@ function studio(id){
       el("h3",{textContent:"Drawing"}),el("div",{className:"sphoto"},chip(d.art?"Edit drawing":"Draw on cover",()=>sketch(300,450,d.art,u=>{d.art=u;paint()})),d.art?chip("Remove drawing",()=>{d.art=null;paint()}):""),
       el("h3",{textContent:"Name on the shelf"}),el("div",{className:"sphoto"},...[["Show",false],["Hide",true]].map(([n,h])=>opt(n+" name",!!d.noname===h,[n],()=>{d.noname=h},"sname"))),
       el("h3",{textContent:"Photo"}),el("div",{className:"sphoto"},photoBtn(d.pic?"Change photo":"Add a photo",img=>{Object.assign(d,{pic:img,nopic:false,zoom:1,px:50,py:50});paint();match(img)}),d.pic?chip("Match color to photo",()=>match(d.pic)):"",
-        d.pic?chip("Remove photo",()=>{delete d.pic;paint()}):"",d.pic&&id?chip("Move and zoom",()=>{save();adjust(id,"pic",draw)}):""));
+        d.pic?chip("Remove photo",()=>{delete d.pic;paint()}):""));
     preview();
+    const has=!!d.pic&&!d.nopic;view.classList.toggle("movable",has);
+    if(!has)return fit.replaceChildren();
+    const zoom=el("input",{type:"range",min:1,max:3,step:.02,value:d.zoom||1,ariaLabel:"Zoom photo"});zoom.oninput=()=>{d.zoom=+zoom.value;preview()};
+    fit.replaceChildren(el("small",{textContent:"Drag the photo to move it. Slide to zoom."}),zoom,el("button",{type:"button",textContent:"Center it",onclick:()=>{Object.assign(d,{zoom:1,px:50,py:50});paint()}}));
   }
   const match=src=>photoColor(src,c=>{if(!box.isConnected||d.pic!==src)return;d.color=c;d.tint=true;paint()});
   function save(){
@@ -2687,7 +2697,7 @@ function studio(id){
   }
   const starts=id?"":el("div",{className:"sstarts"},...STARTS.map(([n,c,de,pa])=>el("button",{type:"button",textContent:n,onclick:()=>{Object.assign(d,{name:n,color:c,design:de,paper:pa,tint:true});name.value=n;paint()}})));
   box.append(el("div",{className:"shead"},el("button",{type:"button",textContent:"Cancel",onclick:shut}),el("b",{textContent:id?"Customize cover":"New journal"}),el("button",{type:"button",className:"sgo",textContent:id?"Save":"Create",onclick:save})),
-    el("div",{className:"sbody"},view,name,starts,choices));
+    el("div",{className:"sbody"},view,fit,name,starts,choices));
   document.body.append(box);paint();
 }
 function namesSwitch(){
