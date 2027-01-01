@@ -704,6 +704,7 @@ input.cpick{width:46px!important;min-width:46px!important;max-width:46px;height:
 .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.rgrid.tall{grid-template-columns:repeat(4,minmax(0,1fr))}.rgrid.square{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rcell{border:0;border-radius:18px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:.7rem;height:72px;min-width:0}.rcell.tall{height:148px}.rcell.square{height:104px}.rcell img.stk{width:100%!important;height:100%!important;object-fit:contain}.rbig{height:150px;display:flex;justify-content:center}.rbig img.stk{height:100%!important;width:auto!important;max-width:100%}
 .reader.studio.crop{overflow-y:auto;justify-content:flex-start}.reader.studio.crop>*{flex-shrink:0}
+.pin:not(.sel) .size{display:none!important}
 </style>
 </head>
 <body>
@@ -2525,7 +2526,7 @@ function seedDesk(){
   draw();
 }
 // ---- hold for options ----
-const BICON={Customize:"M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3",Release:"M12 21V9M12 9C8 9 4 7 3 3c5 0 8 2 9 6zM12 9c4 0 8-2 9-6-5 0-8 2-9 6z",Favorite:"M12 4l2.400 5 5.600.7-4 3.900 1 5.500-5-2.700-5 2.700 1-5.500-4-3.900 5.600-.7z",Unstar:"M12 4l2.400 5 5.600.7-4 3.900 1 5.500-5-2.700-5 2.700 1-5.500-4-3.900 5.600-.7zM4 20L20 4","On board":"M4 5h16v12H4zM9 20h6","Off board":"M4 5h16v12H4zM9 11h6","On desk":"M3 9h18M5 9v10M19 9v10M8 5h8v4","To-do":"M4 12l4 4 8-9M14 17h6",Calendar:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",Idea:"M9 18h6M10 21h4M12 3a6 6 0 00-3 11v2h6v-2a6 6 0 00-3-11z",Photo:"M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.1",Sticker:"M5 4h14v10l-6 6H5zM19 14h-6v6",Open:"M4 5h7v14H4zM13 5h7v14h-7z",Edit:"M4 20l4-1L20 7l-3-3L5 16z",Rename:"M4 20l4-1L20 7l-3-3L5 16z",Tilt:"M5 12a7 7 0 1012-5M17 3v4h-4",Bigger:"M12 5v14M5 12h14",Smaller:"M5 12h14",Copy:"M9 9h11v11H9zM5 15H4V4h11v1",Flip:"M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5",
+const BICON={Resize:"M5 19L19 5M19 12V5h-7M5 12v7h7",Customize:"M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3",Release:"M12 21V9M12 9C8 9 4 7 3 3c5 0 8 2 9 6zM12 9c4 0 8-2 9-6-5 0-8 2-9 6z",Favorite:"M12 4l2.400 5 5.600.7-4 3.900 1 5.500-5-2.700-5 2.700 1-5.500-4-3.900 5.600-.7z",Unstar:"M12 4l2.400 5 5.600.7-4 3.900 1 5.500-5-2.700-5 2.700 1-5.500-4-3.900 5.600-.7zM4 20L20 4","On board":"M4 5h16v12H4zM9 20h6","Off board":"M4 5h16v12H4zM9 11h6","On desk":"M3 9h18M5 9v10M19 9v10M8 5h8v4","To-do":"M4 12l4 4 8-9M14 17h6",Calendar:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",Idea:"M9 18h6M10 21h4M12 3a6 6 0 00-3 11v2h6v-2a6 6 0 00-3-11z",Photo:"M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.1",Sticker:"M5 4h14v10l-6 6H5zM19 14h-6v6",Open:"M4 5h7v14H4zM13 5h7v14h-7z",Edit:"M4 20l4-1L20 7l-3-3L5 16z",Rename:"M4 20l4-1L20 7l-3-3L5 16z",Tilt:"M5 12a7 7 0 1012-5M17 3v4h-4",Bigger:"M12 5v14M5 12h14",Smaller:"M5 12h14",Copy:"M9 9h11v11H9zM5 15H4V4h11v1",Flip:"M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5",
   Drawer:"M4 6h16v12H4zM4 12h16M10 9h4M10 15h4",Remove:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",Front:"M12 19V5M6 11l6-6 6 6",Note:"M5 4h14v11l-5 5H5zM8 9h8M8 13h4","Board note":"M5 4h14v11l-5 5H5zM12 8v6M9 11h6",Write:"M6 3h12v18H6zM9 3v18",
   Decor:"M12 3l2.5 5.500 6 .7-4.500 4 1.300 6-5.300-3-5.300 3 1.300-6-4.500-4 6-.7z",Journals:"M6 3h12v18H6zM9 3v18",Style:"M12 4a8 8 0 100 16c2 0 1-3 3-3h3c1 0 2-1 2-3 0-6-4-10-8-10zM8 10h.1M12 8h.1M16 10h.1",Color:"M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z",Board:"M4 5h16v12H4zM9 20h6",Shelf:"M4 20h16M6 5h4v15H6zM12 8h4v12h-4z"};
 function bubbles(x,y,list){
@@ -2578,7 +2579,7 @@ function deskMenu(id,x,y){
 }
 function pinMenu(id,x,y,v){
   const up=o=>{set(id,o)},grow=k=>up({w:Math.round(Math.min(500,Math.max(80,(v.w||130)*k))),h:Math.round(Math.min(500,Math.max(80,(v.h||130)*k)))});
-  bubbles(x,y,[v.t==="journal"?["Open",()=>openBook(id)]:["Edit",()=>{sel=id;draw()}],["Tilt",()=>up({tilt:(v.tilt||0)>=20?-20:(v.tilt||0)+7})],["Bigger",()=>grow(1.2)],["Smaller",()=>grow(1/1.2)],
+  bubbles(x,y,[...(v.t==="journal"?[["Open",()=>openBook(id)],["Resize",()=>{sel=id;draw()}]]:[["Edit",()=>{sel=id;draw()}]]),["Tilt",()=>up({tilt:(v.tilt||0)>=20?-20:(v.tilt||0)+7})],["Bigger",()=>grow(1.2)],["Smaller",()=>grow(1/1.2)],
     ...(v.t==="journal"?[["Rename",()=>renameJournal(id)]]:[["Copy",()=>{add({...items[id],x:Math.max(0,v.x-.12),y:v.y+30})}]]),["Remove",()=>removeFromBoard(id)]]);
 }
 function shelfMenu(id,x,y){
