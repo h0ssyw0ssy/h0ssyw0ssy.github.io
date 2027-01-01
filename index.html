@@ -705,6 +705,11 @@ input.cpick{width:46px!important;min-width:46px!important;max-width:46px;height:
 .rcell{border:0;border-radius:18px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:.7rem;height:72px;min-width:0}.rcell.tall{height:148px}.rcell.square{height:104px}.rcell img.stk{width:100%!important;height:100%!important;object-fit:contain}.rbig{height:150px;display:flex;justify-content:center}.rbig img.stk{height:100%!important;width:auto!important;max-width:100%}
 .reader.studio.crop{overflow-y:auto;justify-content:flex-start}.reader.studio.crop>*{flex-shrink:0}
 .pin:not(.sel) .size{display:none!important}
+.hlive{display:flex;flex-direction:column;gap:.7rem}.hcard{border:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:22px;padding:.4rem .5rem .5rem}.hcard.drag{border-style:solid;border-color:var(--ink);opacity:.85}
+.hbar{display:flex;align-items:center;gap:.3rem;margin-bottom:.4rem}.hbar .hgrip{flex:1;display:flex;align-items:center;gap:.5rem;min-width:0;border:0;background:none;color:var(--ink);padding:.4rem .2rem;touch-action:none;cursor:grab;text-align:left}.hgrip i{width:16px;height:10px;flex:none;border-top:2px solid;border-bottom:2px solid;opacity:.6}.hgrip b{font-size:.85rem}
+.hx{border:0;border-radius:50%;width:32px;height:32px;flex:none;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}.hcard>.tile,.hcard>div:not(.hbar){margin-top:0;margin-bottom:0}.hnone{display:block;opacity:.6;padding:.3rem}
+.hadd{display:flex;flex-wrap:wrap;gap:.4rem}.hadd button{border:0;border-radius:99px;padding:.5rem .9rem;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);font-weight:700}
+.hdone{position:sticky;bottom:calc(90px + env(safe-area-inset-bottom));z-index:5;display:block;width:100%;margin:1rem 0;padding:.85rem;border:0;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:800;box-shadow:0 6px 20px #0008}
 </style>
 </head>
 <body>
@@ -2791,6 +2796,36 @@ function editSticker(id,v){
   if(!v.ready)return stickerEditor(v,o=>{store(id,{t:"sticker",...o});draw()},()=>{store(id);draw()});
   menuSheet("Sticker",[el("div",{className:"rbig"},el("img",{src:v.img,alt:"Sticker",className:"stk"})),act("Put on the board",()=>{pin({t:"sticker-on",img:v.img,cut:false,ready:v.ready,...readySize[v.ready]});draw();toast("On your board")}),act("Remove",()=>{store(id);draw()})]);
 }
+// ---- edit Home right on Home ----
+function liveHome(order,off,PARTS){
+  const s=cfg(),keep=o=>{const y=scrollY;store("settings",{...cfg(),...o});draw();scrollTo(0,y)};
+  const hello=el("input",{value:s.hello||"",placeholder:"Your own greeting",maxLength:30,ariaLabel:"Greeting",enterKeyHint:"done"});hello.onchange=()=>{const v=hello.value.trim();hello.blur();keep({hello:v})};
+  const name=el("input",{value:s.name||"",placeholder:"Your name",maxLength:20,ariaLabel:"Your name",enterKeyHint:"done"});name.onchange=()=>{const v=name.value.trim();name.blur();keep({name:v})};
+  const header=fold("homehead","Greeting and header",el("div",{},hello,name,el("div",{className:"row"},...["sky","day","sunset","night","ocean","meadow","blossom","plain"].map(k=>{const b=chip(k==="sky"?"follows the clock":k,()=>keep({banner:k}));b.setAttribute("aria-pressed",(s.banner||"sky")===k);return b}),photoBtn("Your photo",img=>keep({banner:"photo",bannerRef:add({t:"pimg",img})})))));
+  const list=el("div",{className:"hlive"});
+  const saveOrder=()=>{const shown=[...list.children].map(x=>x.dataset.k);let i=0;keep({home:order.map(k=>off.includes(k)?k:shown[i++])})};
+  const step=(k,d)=>{const shown=order.filter(x=>!off.includes(x)),i=shown.indexOf(k),j=i+d;if(j<0||j>=shown.length)return;const l=[...order],a=l.indexOf(k),b=l.indexOf(shown[j]);[l[a],l[b]]=[l[b],l[a]];keep({home:l})};
+  order.filter(k=>!off.includes(k)).forEach(k=>{
+    let body=PARTS[k]();if(!body||!body.childNodes.length)body=el("small",{className:"hnone",textContent:"Shows here when there is something to show"});
+    body.inert=true;
+    const grip=el("button",{type:"button",className:"hgrip",ariaLabel:"Drag "+HOME[k]},el("i",{}),el("b",{textContent:HOME[k]}));
+    const card=el("div",{className:"hcard"},el("div",{className:"hbar"},grip,
+      el("button",{type:"button",className:"nudge up",ariaLabel:"Move "+HOME[k]+" up",onclick:()=>step(k,-1)}),el("button",{type:"button",className:"nudge down",ariaLabel:"Move "+HOME[k]+" down",onclick:()=>step(k,1)}),
+      el("button",{type:"button",className:"hx",textContent:"✕",ariaLabel:"Hide "+HOME[k],onclick:()=>keep({homeOff:[...off,k]})})),body);
+    card.dataset.k=k;
+    grip.addEventListener("pointerdown",e=>{e.preventDefault();card.classList.add("drag");let moved=false;
+      const move=ev=>{const others=[...list.children].filter(x=>x!==card),next=others.find(x=>{const r=x.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
+        if((next||null)!==card.nextElementSibling){list.insertBefore(card,next||null);moved=true}
+        if(ev.clientY<90)scrollBy(0,-14);else if(ev.clientY>innerHeight-150)scrollBy(0,14)};
+      const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);card.classList.remove("drag");if(moved)saveOrder()};
+      addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up)});
+    list.append(card);
+  });
+  const hidden=order.filter(k=>off.includes(k));
+  return [banner(),header,el("small",{textContent:"Drag a title to move it. Tap ✕ to hide it."}),list,
+    hidden.length?el("h3",{textContent:"Add to Home"}):"",el("div",{className:"hadd"},...hidden.map(k=>el("button",{type:"button",textContent:"+ "+HOME[k],onclick:()=>{store("settings",{...cfg(),homeOff:off.filter(x=>x!==k),home:[...order.filter(x=>x!==k),k]});draw();const c=document.querySelector(`.hcard[data-k="${k}"]`);c?.scrollIntoView({block:"center"})}}))),
+    el("button",{type:"button",className:"hdone",textContent:"Done",onclick:()=>{homeEdit=false;draw();scrollTo(0,0)}})];
+}
 function penMenu(id){
 
   bubbles(px,py,[["Note",()=>{put({kind:"memo",text:"",w:84,x:40,y:18});document.querySelector('.dsheet input[aria-label="Words"]')?.focus({preventScroll:true})}],["Board note",()=>quickNote()],["Write",writeToday],["Edit",()=>{dsel=id;sel=null;draw()}],["Drawer",()=>{stash(id,0);draw()}]]);
@@ -3041,7 +3076,6 @@ function homeEditor(order,off){
 }
 views.home=()=>{
   const s=cfg(),today=iso(new Date()),hide=s.hide||[],off=s.homeOff||[],order=homeOrder(s.home);
-  if(homeEdit)return [banner(),...homeEditor(order,off)];
   const left=[...of("txn").map(([,v])=>v),...shifts.map(x=>({kind:"in",amt:net(x),date:x.date}))].filter(r=>r.date.startsWith(today.slice(0,7))).reduce((t,r)=>t+(r.kind==="in"?r.amt:-r.amt),0);
   const row=(t,label,value)=>hide.includes(t)?"":el("button",{className:"go-row",onclick:()=>{tab=t;draw();scrollTo(0,0)}},icon(t),el("span",{textContent:label}),el("small",{textContent:value}));
   const what=el("input",{placeholder:"Counting down to"}),when=el("input",{type:"date",ariaLabel:"Countdown date"});
@@ -3058,7 +3092,8 @@ views.home=()=>{
     soon:()=>el("div",{},...soon.map(([,v])=>{const t=el("div",{className:"tile"},el("b",{textContent:v.text}),el("small",{textContent:day(v.date).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+" "+t12(v.time)}));t.style.borderLeft="6px solid "+v.color;return t})),
     counts:()=>el("div",{},...of("count").map(([id,v])=>{const n=Math.round((day(v.date)-day(today))/864e5);return el("div",{className:"tile"},el("b",{textContent:n>0?n+(n===1?" day":" days"):n===0?"Today":"Passed"}),el("small",{textContent:v.text+" "}),del(()=>store(id)))}),
       fold("count","New countdown",el("div",{className:"row"},what,when,chip("Add",()=>{if(what.value.trim()&&when.value){const o={t:"count",text:what.value.trim(),date:when.value};what.blur();folds.delete("count");add(o)}}))))};
-  return [banner(),...order.filter(k=>!off.includes(k)).map(k=>PARTS[k]()),chip("Customize home",()=>{homeEdit=true;draw();scrollTo(0,0)})];
+  if(homeEdit)return liveHome(order,off,PARTS);
+  return [banner(),...order.filter(k=>!off.includes(k)).map(k=>PARTS[k]()),chip("Customize home",()=>{const y=scrollY;homeEdit=true;draw();scrollTo(0,y)})];
 };
 views.journal=()=>[el("h2",{textContent:"Your library"}),el("button",{type:"button",className:"newj",textContent:"+ New journal",onclick:()=>studio()}),namesSwitch(),el("small",{textContent:"Tap to open. Hold to move."}),...shelves(),chip("Add shelf",addShelf)];
 // ---- color box trackers ----
