@@ -678,11 +678,18 @@ nav.open{bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))!important}
 .laid small{display:none!important}.wcell[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
 .newj{display:block;width:100%;margin:.5rem 0;padding:.9rem;border:0;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:800;font-size:1rem}
 .studio{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:#121117;color:#fff}.studio .shead{display:flex;align-items:center;justify-content:space-between;padding:calc(.6rem + env(safe-area-inset-top)) 16px .6rem}.studio .shead button{border:0;border-radius:99px;padding:.55rem 1rem;background:#ffffff1c;color:#fff;font-weight:700}.studio .shead .sgo{background:#fff;color:#141218}
-.studio .sbody{flex:1;overflow-y:auto;padding:0 16px 3rem;overscroll-behavior:contain}.studio .trybook{zoom:.75;position:sticky;top:0;z-index:3;background:#121117;padding:.5rem 0}.studio input:not([type=color]):not([type=file]){display:block;width:100%;box-sizing:border-box;margin:.4rem 0;padding:.8rem 1rem;border:0;border-radius:16px;background:#ffffff14;color:#fff;font-size:1.05rem;text-align:center}.studio h3{margin:1.1rem 0 .5rem;font-size:.85rem;opacity:.65}
+.studio .sbody{flex:1;overflow-y:auto;padding:0 16px 3rem;overscroll-behavior:contain}.studio .trybook{zoom:.75;position:sticky;top:0;z-index:3;background:#121117;padding:.5rem 0}.studio input:not([type=color]):not([type=file]):not(.cpick){display:block;width:100%;box-sizing:border-box;margin:.4rem 0;padding:.8rem 1rem;border:0;border-radius:16px;background:#ffffff14;color:#fff;font-size:1.05rem;text-align:center}.studio h3{margin:1.1rem 0 .5rem;font-size:.85rem;opacity:.65}
 .sstarts{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin-top:.3rem}.sstarts button{border:1px solid #ffffff2e;border-radius:99px;background:none;color:#fff;padding:.4rem .8rem;font-weight:700;font-size:.82rem}
-.sdots{display:grid;grid-template-columns:repeat(7,1fr);gap:.55rem}.sdots .sdot,.sdots input{aspect-ratio:1;width:100%;height:auto;border:0;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px #fff3}.sdots [aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+.sdots{display:grid;grid-template-columns:repeat(7,1fr);gap:.55rem}.sdots .sdot,.sdots input,.sdots .cpick{aspect-ratio:1;width:100%;height:auto;border:0;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px #fff3}.sdots [aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
 .scovers{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:.5rem}.scover{display:flex;flex-direction:column;align-items:center;gap:.3rem;border:2px solid transparent;border-radius:14px;background:#ffffff10;color:#fff;padding:.5rem 0;min-width:0}.scover[aria-pressed=true]{border-color:#fff}.scover .mini{display:block;width:44px;height:60px;position:relative;pointer-events:none}.scover .mini .book{position:absolute;left:0;top:0;width:88px!important;height:120px!important;margin:0!important;transform:scale(.5);transform-origin:0 0}
-.spaper{display:block;width:44px;height:58px;border-radius:4px;background:#f6f1e4}.spaper.lined{background:repeating-linear-gradient(#f6f1e4 0 8px,#9db4d6 8px 9px)}.spaper.dots{background:radial-gradient(#8a8578 1px,transparent 1.5px) 0 0/8px 8px #f6f1e4}.spaper.grid{background:linear-gradient(#b9c4d4 1px,transparent 1px) 0 0/9px 9px,linear-gradient(90deg,#b9c4d4 1px,transparent 1px) 0 0/9px 9px #f6f1e4}.sphoto{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.spaper{display:block;width:44px;height:58px;border-radius:4px;background:#f6f1e4}.spaper.lined{background:repeating-linear-gradient(#f6f1e4 0 8px,#9db4d6 8px 9px)}.spaper.dots{background:radial-gradient(#8a8578 1px,transparent 1.5px) 0 0/8px 8px #f6f1e4}.spaper.grid{background:linear-gradient(#b9c4d4 1px,transparent 1px) 0 0/9px 9px,linear-gradient(90deg,#b9c4d4 1px,transparent 1px) 0 0/9px 9px #f6f1e4}.sname{border:2px solid transparent;border-radius:99px;background:#ffffff14;color:#fff;font-weight:700;padding:.5rem 1.2rem}.sname[aria-pressed=true]{border-color:#fff}.sphoto{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+input.cpick{-webkit-appearance:none;appearance:none;flex:none;width:46px;height:36px;min-height:0;padding:0;border:1px solid #8888;border-radius:12px;font-size:0!important;color:transparent!important;cursor:pointer}
+.sdots input.cpick{width:100%;height:auto;border-radius:50%;border:2px dashed #fff9}
+.cpk{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:#000a}.cpk>div{width:100%;max-width:440px;max-height:92vh;overflow-y:auto;box-sizing:border-box;padding:16px 20px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#1b1a21;color:#fff}
+.cview{display:flex;justify-content:center;margin-bottom:.6rem;pointer-events:none}.cview .book{width:104px;height:142px;margin:0}.cbig{width:100%;height:96px;border-radius:20px;box-shadow:inset 0 0 0 1px #fff3}.cpk small{display:block;margin:.6rem 0 .25rem;opacity:.65;font-weight:700}
+.cpk input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin:0;border:0;border-radius:99px;touch-action:none}.cpk input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:transparent;border:4px solid #fff;box-shadow:0 0 0 1px #0008,0 2px 8px #0008}
+.cbtns{display:flex;gap:.6rem;margin-top:1.1rem}.cbtns button{flex:1;padding:.85rem;border:0;border-radius:99px;background:#ffffff1c;color:#fff;font-weight:800}.cbtns .cuse{background:#fff;color:#141218}
+.names{display:block;margin:0 auto .4rem;border:0;background:none;color:var(--mut);font-weight:700;font-size:.85rem;padding:.4rem 1rem}
 </style>
 </head>
 <body>
@@ -870,7 +877,7 @@ function board(){
     nodes[id]=d;
     if(v.t==="note"||v.t==="idea"){const n=el("button",{className:"note mini-note "+(v.paper||"plain"),textContent:v.text||"Tap to write",onclick:()=>{sel=id;draw()}});n.style.backgroundColor=v.color;d.append(n)}
     else if(v.t==="photo")d.append(photo(v.img,v));
-    else if(v.t==="journal"){const c=cover(v);c.onclick=()=>openBook(id);d.append(el("small",{className:"title",textContent:v.name}),c)}
+    else if(v.t==="journal"){const c=cover(v);c.onclick=()=>openBook(id);d.append(...(v.noname?[c]:[el("small",{className:"title",textContent:v.name}),c]))}
     else if(v.t==="sticker-on")d.append(sticker(v));
     else if(v.t==="decor"){d.append(el("div",{className:"decor",innerHTML:DECOR[v.kind]||""}));if(v.color)d.style.setProperty("--c",v.color)}
     else{const t=el("div",{className:"tape"});t.style.backgroundColor=v.color||"#d8c9a3";d.append(t)}
@@ -1962,7 +1969,7 @@ function shelves(){
   return names.flatMap(st=>{
     const books=list.filter(([,v])=>(v.stack||"")===st),spines=hasShelf("spines",st);
     const slot=([id,v],thin)=>{
-      const title=thin?"":el("small",{className:"title",textContent:v.name,onpointerdown:e=>e.stopPropagation(),onclick:()=>renameJournal(id)});
+      const title=thin||v.noname?"":el("small",{className:"title",textContent:v.name,onpointerdown:e=>e.stopPropagation(),onclick:()=>renameJournal(id)});
       const s=el("div",{className:thin?"slot spined":"slot"},title,thin?spine(v):cover(v));s.dataset.id=id;movable(s,id);return s};
     const row=el("div",{className:"shelf"+(spines?" tight":"")});
     if(spines){const out=books.filter(([,v])=>v.out);
@@ -2526,7 +2533,7 @@ function holdOn(node,fn){
 function bookStrip(list,isOn,pick){
   const row=el("div",{className:"strip"});
   const paint=()=>{const keep=row.scrollLeft;row.replaceChildren(...list.map(([i,v])=>{const c=cover(v);c.tabIndex=-1;
-    const b=el("div",{className:"pickbook"+(isOn(i)?" on":""),role:"button",tabIndex:0,ariaLabel:v.name,onclick:e=>{e.stopPropagation();pick(i,paint)}},c,el("small",{textContent:v.name}));return b}));row.scrollLeft=keep};
+    const b=el("div",{className:"pickbook"+(isOn(i)?" on":""),role:"button",tabIndex:0,ariaLabel:v.name,onclick:e=>{e.stopPropagation();pick(i,paint)}},c,v.noname?"":el("small",{textContent:v.name}));return b}));row.scrollLeft=keep};
   paint();return row;
 }
 // ---- desk drawers ----
@@ -2562,7 +2569,7 @@ function pinMenu(id,x,y,v){
 }
 function shelfMenu(id,x,y){
   const v=items[id];
-  bubbles(x,y,[["Open",()=>openBook(id)],["Rename",()=>renameJournal(id)],["Customize",()=>studio(id)],
+  bubbles(x,y,[["Open",()=>openBook(id)],["Rename",()=>renameJournal(id)],["Customize",()=>studio(id)],[v.noname?"Show name":"Hide name",()=>{store(id,{...items[id],noname:!items[id].noname});draw()}],
     ["Board",()=>{store(id,{...items[id],on:!v.on});toast(v.on?"Taken off the board":"Put on the board");draw()}],["Drawer",()=>{stash(id,0);draw()}]]);
 }
 // ---- double tap (or hold empty space) to add ----
@@ -2638,7 +2645,7 @@ function studio(id){
   const old=id&&items[id];if(id&&!old)return;
   const COL=["#1d1d1f","#4a4a4f","#9a9ca3","#f2ede3","#8e2f35","#df3b36","#b5651d","#f5922f","#d9b23c","#3d4f43","#57b36a","#23938b","#2f5d8a","#2f6fe0","#93cbf7","#5b4a7a","#8d6fd1","#c2557a","#f2a7c0","#6b4a32"];
   const STARTS=[["Diary","#5b4a7a","framed","lined"],["School","#2f5d8a","striped","grid"],["Work","#1d1d1f","linen","lined"],["Money","#3d4f43","classic","grid"],["Ideas","#f5922f","arch","dots"],["Travel","#23938b","arch","plain"]];
-  const d=old?{...old}:{t:"journal",name:"",color:"#3d4f43",design:"classic",paper:"lined",tint:true};
+  const d=old?{...old}:{t:"journal",name:"",color:"#3d4f43",design:"classic",paper:"lined",tint:true,noname:!!cfg().nonames};
   document.querySelector(".studio")?.remove();
   const box=el("div",{className:"studio"}),view=el("div",{className:"trybook"}),choices=el("div",{});
   const shut=()=>box.remove();
@@ -2647,11 +2654,12 @@ function studio(id){
   name.oninput=()=>{d.name=name.value;preview()};name.onkeydown=e=>{if(e.key==="Enter")name.blur()};
   const opt=(label,on,kid,fn,cls)=>{const b=el("button",{type:"button",className:cls,ariaLabel:label,onclick:()=>{fn();paint()}},...kid);b.setAttribute("aria-pressed",on);return b};
   function paint(){
-    const any=el("input",{type:"color",value:d.color,ariaLabel:"Any color"});any.onchange=()=>{d.color=any.value;d.tint=true;paint()};
+    const any=el("input",{type:"color",value:d.color,ariaLabel:"Any color"});any.onchange=()=>{d.color=any.value;d.tint=true;paint()};any._peek=c=>{const b=cover({...d,name:d.name||"Journal",color:c,tint:true});b.tabIndex=-1;return b};
     choices.replaceChildren(
       el("h3",{textContent:"Color"}),el("div",{className:"sdots"},...COL.map(c=>{const b=opt("Color "+c,d.color===c,[],()=>{d.color=c;d.tint=true},"sdot");b.style.background=c;return b}),any),
       el("h3",{textContent:"Cover"}),el("div",{className:"scovers"},...DESIGNS.map(k=>{const c=cover({...d,design:k,name:k,pic:null,art:null});c.tabIndex=-1;return opt(k,(d.design||"classic")===k,[el("span",{className:"mini"},c),el("small",{textContent:k[0].toUpperCase()+k.slice(1)})],()=>{d.design=k},"scover")})),
       el("h3",{textContent:"Pages"}),el("div",{className:"scovers"},...["lined","dots","grid","plain"].map(k=>opt(k+" pages",(d.paper||"lined")===k,[el("span",{className:"spaper "+k}),el("small",{textContent:k[0].toUpperCase()+k.slice(1)})],()=>{d.paper=k},"scover"))),
+      el("h3",{textContent:"Name on the book"}),el("div",{className:"sphoto"},...[["Show",false],["Hide",true]].map(([n,h])=>opt(n+" name",!!d.noname===h,[n],()=>{d.noname=h},"sname"))),
       el("h3",{textContent:"Photo"}),el("div",{className:"sphoto"},photoBtn(d.pic?"Change photo":"Add a photo",img=>{Object.assign(d,{pic:img,nopic:false,zoom:1,px:50,py:50});paint()}),
         d.pic?chip("Remove photo",()=>{delete d.pic;paint()}):"",d.pic&&id?chip("Move and zoom",()=>{save();adjust(id,"pic",draw)}):""));
     preview();
@@ -2666,6 +2674,34 @@ function studio(id){
     el("div",{className:"sbody"},view,name,starts,choices));
   document.body.append(box);paint();
 }
+function namesSwitch(){
+  const list=of("journal"),hidden=list.length>0&&list.every(([,v])=>v.noname);
+  return el("button",{type:"button",className:"names",textContent:hidden?"Show all names":"Hide all names",onclick:()=>{const y=scrollY;of("journal").forEach(([i,v])=>store(i,{...v,noname:!hidden}));store("settings",{...cfg(),nonames:!hidden});draw();scrollTo(0,y)}});
+}
+// ---- our own color dial: nothing changes until "Use this color" ----
+function hexHsl(h){const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;if(!d)return[0,0,Math.round(l*100)];
+  const s=d/(1-Math.abs(2*l-1)),x=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[Math.round(x*60),Math.round(s*100),Math.round(l*100)]}
+function hslHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0")};return"#"+f(0)+f(8)+f(4)}
+function colorDial(input){
+  document.querySelector(".cpk")?.remove();
+  const v=hexHsl(input.dataset.color||"#3d4f43");let hex=input.dataset.color||"#3d4f43";
+  const view=el("div",{className:"cview"});
+  const bars=["Color","Strength","Light"].map((n,i)=>{const r=el("input",{type:"range",min:0,max:i?100:359,value:v[i],ariaLabel:n});r.oninput=()=>{v[i]=+r.value;hex=hslHex(...v);show()};return r});
+  function show(){
+    const [h,s,l]=v;view.replaceChildren(input._peek?input._peek(hex):el("div",{className:"cbig"}));if(!input._peek)view.firstChild.style.background=hex;
+    bars[0].style.background="linear-gradient(90deg,"+[0,60,120,180,240,300,359].map(x=>hslHex(x,Math.max(s,60),55)).join()+")";
+    bars[1].style.background=`linear-gradient(90deg,${hslHex(h,0,l)},${hslHex(h,100,l)})`;
+    bars[2].style.background=`linear-gradient(90deg,#000,${hslHex(h,s,50)},#fff)`;
+  }
+  const box=el("div",{className:"cpk"}),shut=()=>box.remove();
+  box.append(el("div",{},view,...["Color","Strength","Light"].flatMap((n,i)=>[el("small",{textContent:n}),bars[i]]),
+    el("div",{className:"cbtns"},el("button",{type:"button",textContent:"Cancel",onclick:shut}),el("button",{type:"button",className:"cuse",textContent:"Use this color",onclick:()=>{shut();input.value=hex;paintDial(input,hex);input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}))}}))));
+  box.onchange=e=>e.stopPropagation();
+  document.body.append(box);show();
+}
+function paintDial(i,c){i.dataset.color=c;i.style.setProperty("background",c,"important")}
+function swapDials(){document.querySelectorAll('input[type="color"]').forEach(i=>{const c=i.value;i.type="button";i.value=c;i.classList.add("cpick");paintDial(i,c);i.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();colorDial(i)})})}
+new MutationObserver(swapDials).observe(document.documentElement,{childList:true,subtree:true});
 function penMenu(id){
 
   bubbles(px,py,[["Note",()=>{put({kind:"memo",text:"",w:84,x:40,y:18});document.querySelector('.dsheet input[aria-label="Words"]')?.focus({preventScroll:true})}],["Board note",()=>quickNote()],["Write",writeToday],["Edit",()=>{dsel=id;sel=null;draw()}],["Drawer",()=>{stash(id,0);draw()}]]);
@@ -2935,7 +2971,7 @@ views.home=()=>{
       fold("count","New countdown",el("div",{className:"row"},what,when,chip("Add",()=>{if(what.value.trim()&&when.value){const o={t:"count",text:what.value.trim(),date:when.value};what.blur();folds.delete("count");add(o)}}))))};
   return [banner(),...order.filter(k=>!off.includes(k)).map(k=>PARTS[k]()),chip("Customize home",()=>{homeEdit=true;draw();scrollTo(0,0)})];
 };
-views.journal=()=>[el("h2",{textContent:"Your library"}),el("button",{type:"button",className:"newj",textContent:"+ New journal",onclick:()=>studio()}),el("small",{textContent:"Tap to open. Hold to move."}),...shelves(),chip("Add shelf",addShelf)];
+views.journal=()=>[el("h2",{textContent:"Your library"}),el("button",{type:"button",className:"newj",textContent:"+ New journal",onclick:()=>studio()}),namesSwitch(),el("small",{textContent:"Tap to open. Hold to move."}),...shelves(),chip("Add shelf",addShelf)];
 // ---- color box trackers ----
 const TEMPS=[{n:"Cold",c:"#2f6fe0"},{n:"Kinda cold",c:"#93cbf7"},{n:"Nice",c:"#f7d548"},{n:"Warm",c:"#f5922f"},{n:"Hot",c:"#df3b36"}];
 const MOODS=[{n:"Rough",c:"#8d6fd1"},{n:"Meh",c:"#7f9bb5"},{n:"Okay",c:"#e9c46a"},{n:"Good",c:"#7cc47f"},{n:"Great",c:"#ef7fa6"}];
