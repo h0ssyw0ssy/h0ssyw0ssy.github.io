@@ -701,6 +701,9 @@ input.cpick{width:46px!important;min-width:46px!important;max-width:46px;height:
 .reader.studio .row{flex-wrap:wrap!important;justify-content:center;overflow:visible}
 .jstudio .trybook.movable{touch-action:none;cursor:grab}.jstudio .trybook.movable *{pointer-events:none}
 .sfit{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem}.sfit:empty{display:none}.sfit small{width:100%;text-align:center;opacity:.65;font-weight:700}.sfit input[type=range]{flex:1;min-width:0;height:36px}.sfit button{border:0;border-radius:99px;background:#ffffff1c;color:#fff;font-weight:700;padding:.5rem .9rem}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.rgrid.tall{grid-template-columns:repeat(4,minmax(0,1fr))}.rgrid.square{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rcell{border:0;border-radius:18px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:.7rem;height:72px;min-width:0}.rcell.tall{height:148px}.rcell.square{height:104px}.rcell img.stk{width:100%!important;height:100%!important;object-fit:contain}.rbig{height:150px;display:flex;justify-content:center}.rbig img.stk{height:100%!important;width:auto!important;max-width:100%}
+.reader.studio.crop{overflow-y:auto;justify-content:flex-start}.reader.studio.crop>*{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -913,7 +916,7 @@ function editor(){
   const id=sel,note=v.t==="note"||v.t==="idea";
   const paper=note?text(v,id,{placeholder:"Write here",className:"writer "+(v.paper||"plain")}):v.t==="photo"?el("img",{src:v.img,alt:"Your photo",className:"writer"}):"";
   if(note)paper.style.backgroundColor=v.color;
-  return el("div",{className:"sheet"},paper,chip("Done",()=>{sel=null;folds.delete("edit");draw()}),chip("Remove",()=>removeFromBoard(id)),v.t==="sticker-on"?chip("Shape and crop",()=>stickerEditor(v,o=>set(id,o))):"",(()=>{const r=el("input",{type:"range",min:-25,max:25,value:v.tilt||0,ariaLabel:"Tilt"});r.oninput=()=>{const n=document.querySelector(`[data-pin="${id}"]`);if(n)n.style.rotate=r.value+"deg"};r.onchange=()=>{const t=+r.value;r.blur();set(id,{tilt:t})};return el("label",{className:"slide tilt"},el("span",{textContent:"Tilt"}),r)})(),extras(id),fold("edit","Style",
+  return el("div",{className:"sheet"},paper,chip("Done",()=>{sel=null;folds.delete("edit");draw()}),chip("Remove",()=>removeFromBoard(id)),v.t==="sticker-on"&&!v.ready?chip("Shape and crop",()=>stickerEditor(v,o=>set(id,o))):"",(()=>{const r=el("input",{type:"range",min:-25,max:25,value:v.tilt||0,ariaLabel:"Tilt"});r.oninput=()=>{const n=document.querySelector(`[data-pin="${id}"]`);if(n)n.style.rotate=r.value+"deg"};r.onchange=()=>{const t=+r.value;r.blur();set(id,{tilt:t})};return el("label",{className:"slide tilt"},el("span",{textContent:"Tilt"}),r)})(),extras(id),fold("edit","Style",
     v.t==="photo"?chip("Shape and crop",()=>adjust(id,"img",draw)):"",
     pick("Pin",v.t==="sticker-on"||v.t==="decor"?["none","round","flat","tape","clip"]:["round","flat","tape","clip"],v.pin,x=>set(id,{pin:x})),
     chip("Pin color",()=>set(id,{pinColor:PINS[(PINS.indexOf(v.pinColor||PINS[0])+1)%6]})),
@@ -1552,7 +1555,7 @@ function tiles(card){
   found.forEach(b=>{const [d,col]=TILE[b.textContent],ic=el("i",{innerHTML:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`});ic.style.color=col;b.prepend(ic);grid.append(b)});
 }
 // ---- shaped stickers ----
-const SHAPES={circle:["Circle",'<circle cx="50" cy="50" r="50"/>'],rounded:["Rounded",'<rect width="100" height="100" rx="24"/>'],heart:["Heart",'<path d="M50 95C20 74 0 56 0 31C0 14 13 4 27 4C38 4 46 11 50 20C54 11 62 4 73 4C87 4 100 14 100 31C100 56 80 74 50 95Z"/>'],
+const SHAPES={circle:["Circle",'<circle cx="50" cy="50" r="50"/>'],rounded:["Rounded",'<rect width="100" height="100" rx="24"/>'],wide:["Wide",'<rect y="17" width="100" height="66" rx="5"/>'],tall:["Tall",'<rect x="17" width="66" height="100" rx="5"/>'],pill:["Pill",'<rect y="25" width="100" height="50" rx="25"/>'],vpill:["Tall pill",'<rect x="25" width="50" height="100" rx="25"/>'],oval:["Oval",'<ellipse cx="50" cy="50" rx="50" ry="35"/>'],voval:["Tall oval",'<ellipse cx="50" cy="50" rx="35" ry="50"/>'],diamond:["Diamond",'<path d="M50 0L100 50L50 100L0 50Z"/>'],shield:["Shield",'<path d="M50 0L95 14V50C95 76 76 92 50 100C24 92 5 76 5 50V14Z"/>'],cloud:["Cloud",'<path d="M24 84C-6 84-6 44 22 42C20 12 62 4 72 32C104 30 108 84 76 84Z"/>'],ticket:["Ticket",'<path d="M0 20H100V38A12 12 0 0 0 100 62V80H0V62A12 12 0 0 0 0 38Z"/>'],stamp:["Stamp",'<path d="M4 4H16A6 6 0 0 0 28 4H44A6 6 0 0 0 56 4H72A6 6 0 0 0 84 4H96V16A6 6 0 0 0 96 28V44A6 6 0 0 0 96 56V72A6 6 0 0 0 96 84V96H84A6 6 0 0 0 72 96H56A6 6 0 0 0 44 96H28A6 6 0 0 0 16 96H4V84A6 6 0 0 0 4 72V56A6 6 0 0 0 4 44V28A6 6 0 0 0 4 16Z"/>'],heart:["Heart",'<path d="M50 95C20 74 0 56 0 31C0 14 13 4 27 4C38 4 46 11 50 20C54 11 62 4 73 4C87 4 100 14 100 31C100 56 80 74 50 95Z"/>'],
   star:["Star",'<path d="M50 1L64 33L99 37L73 61L80 96L50 78L20 96L27 61L1 37L36 33Z"/>'],hex:["Hexagon",'<path d="M25 4H75L100 50L75 96H25L0 50Z"/>'],arch:["Arch",'<path d="M6 100V48C6 21 26 0 50 0S94 21 94 48V100Z"/>'],
   flower:["Flower",'<circle cx="50" cy="24" r="23"/><circle cx="75" cy="43" r="23"/><circle cx="66" cy="73" r="23"/><circle cx="34" cy="73" r="23"/><circle cx="25" cy="43" r="23"/><circle cx="50" cy="52" r="28"/>'],square:["Square",'<rect width="100" height="100" rx="4"/>']};
 const shapeMask=k=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${SHAPES[k][1]}</svg>`)}")`;
@@ -1657,7 +1660,7 @@ function chooseSticker(done){
 function stickers(){
   return [el("h1",{textContent:"Stickers"}),el("div",{className:"row"},chip("Draw one",()=>sketch(360,360,null,img=>add({t:"sticker",img}))),photoBtn("Make from photo",img=>stickerEditor({img,cut:true},o=>add({t:"sticker",...o})))),
     el("small",{textContent:"Put them on your board or journal pages."}),
-    el("div",{className:"stickers"},...of("sticker").map(([id,v])=>el("button",{type:"button",className:"scell",ariaLabel:"Edit sticker",onclick:()=>stickerEditor(v,o=>{store(id,{t:"sticker",...o});draw()},()=>{store(id);draw()})},sticker(v))))];
+    el("div",{className:"stickers"},...of("sticker").map(([id,v])=>el("button",{type:"button",className:"scell",ariaLabel:"Edit sticker",onclick:()=>editSticker(id,v)},sticker(v)))),...readyShop()];
 }
 function walkers(){
   const p=getPet(),out=p.out.filter(n=>DEF[kindOf(n)]),t=12+out.length*4;
@@ -2743,6 +2746,49 @@ function photoColor(src,done){
       const w=(.25+(M?(M-mn)/M:0)*(M>50?1:.3))*(mn>225||M<30?.35:1),b=bins[key]||(bins[key]=[0,0,0,0,0]);b[0]+=w;b[1]+=r;b[2]+=gr;b[3]+=bl;b[4]++}
     const best=Object.values(bins).sort((a,b)=>b[0]-a[0])[0];if(best)done("#"+[1,2,3].map(i=>Math.round(best[i]/best[4]).toString(16).padStart(2,"0")).join(""));
   };m.src=src;
+}
+// ---- ready made stickers ----
+const svgUri=(w,h,body)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`);
+const label=(text,bg,ink,tall)=>{const L=240,S=84,t=`<text x="${L/2}" y="${S/2+11}" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="30" font-weight="800" letter-spacing="3" fill="${ink}">${text}</text>`,
+  inner=`<rect x="3" y="3" width="${L-6}" height="${S-6}" rx="12" fill="${bg}"/><rect x="11" y="11" width="${L-22}" height="${S-22}" rx="7" fill="none" stroke="${ink}" stroke-opacity=".45" stroke-width="2"/>`+t;
+  return tall?svgUri(S,L,`<g transform="rotate(90) translate(0 ${-S})">${inner}</g>`):svgUri(L,S,inner)};
+const blank=(bg,tall,kind)=>{const w=tall?84:240,h=tall?240:84;let b=`<rect x="3" y="3" width="${w-6}" height="${h-6}" rx="8" fill="${bg}"/>`;
+  if(kind==="lines")b+=(tall?[42,66,90,114,138,162,186,210]:[32,52]).map(y=>`<path d="M14 ${y}H${w-14}" stroke="#0003" stroke-width="2"/>`).join("");
+  if(kind==="stripes")b+=Array.from({length:12},(_,i)=>`<path d="M${tall?3:i*22+8} ${tall?i*22+26:3}L${tall?w-3:i*22-14} ${tall?i*22+6:h-3}" stroke="#fff8" stroke-width="7"/>`).join("");
+  if(kind==="dots")for(let x=18;x<w-8;x+=22)for(let y=18;y<h-8;y+=22)b+=`<circle cx="${x}" cy="${y}" r="3.5" fill="#fffc"/>`;
+  return svgUri(w,h,b)};
+const art=body=>svgUri(120,120,body),P_=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`;
+const READY={
+  "Wide labels":[["Today","#1d1a22","#fff"],["Work","#2f5d8a","#fff"],["Tips","#3d6b4f","#f3f7e8"],["Goals","#8e2f35","#fff3ea"],["Ideas","#d9b23c","#2a2108"],["Plans","#5b4a7a","#fff"],["Memories","#e9c3cf","#4a1f2d"],["Important","#d9532f","#fff"]].map(([t,b,i])=>[t,label(t.toUpperCase(),b,i),"wide"]),
+  "Tall labels":[["School","#2f5d8a","#fff"],["Summer","#f5922f","#2a1500"],["Travel","#23938b","#effffd"],["Private","#1d1a22","#e9c766"],["Dreams","#8d6fd1","#fff"],["Money","#3d6b4f","#f3f7e8"]].map(([t,b,i])=>[t,label(t.toUpperCase(),b,i,true),"tall"]),
+  "Blank strips":[["#f6efe0","lines"],["#a8cbe8","lines"],["#e58aa6","stripes"],["#79b89a","stripes"],["#2a2740","dots"],["#c8563f","dots"]].flatMap(([c,k])=>[["Wide "+k+" "+c,blank(c,false,k),"wide"],["Tall "+k+" "+c,blank(c,true,k),"tall"]]),
+  "Little art":[
+    ["Moon",art(P_("M78 14A50 50 0 1 0 108 84A42 42 0 0 1 78 14Z","#e9c766"))],
+    ["Sun",art(Array.from({length:12},(_,i)=>P_("M57 6h6l-1 20h-4z","#f2a03d",`transform="rotate(${i*30} 60 60)"`)).join("")+`<circle cx="60" cy="60" r="27" fill="#f6bd4a"/>`)],
+    ["Star",art(P_("M60 8L74 44L112 46L82 70L92 108L60 86L28 108L38 70L8 46L46 44Z","#e9b93a"))],
+    ["Bolt",art(P_("M70 6L24 68H54L46 114L98 46H66Z","#f5c542"))],
+    ["Heart",art(P_("M60 106C20 78 8 60 8 40C8 10 46 6 60 32C74 6 112 10 112 40C112 60 100 78 60 106Z","#c8343f")+P_("M22 40q2-16 18-18",`none`,`stroke="#fff9" stroke-width="6" stroke-linecap="round"`))],
+    ["Flame",art(P_("M60 8C74 34 100 46 98 76C96 102 78 114 60 114S24 102 22 78C20 58 34 48 40 34C44 50 52 54 56 54C50 36 52 22 60 8Z","#e4572e")+P_("M60 58C70 74 80 80 78 94C76 106 68 110 60 110S44 104 42 94C40 80 54 74 60 58Z","#f7b538"))],
+    ["Mountain",art(`<circle cx="60" cy="60" r="54" fill="#bfe0f2"/><circle cx="82" cy="36" r="10" fill="#f6bd4a"/>`+P_("M10 88L46 38L68 68L82 52L110 88Q94 114 60 114T10 88Z","#3f6b73")+P_("M46 38L35 54L45 50L52 58L58 54Z","#fff"))],
+    ["Wave",art(`<circle cx="60" cy="60" r="54" fill="#f3ead6"/>`+P_("M8 72C24 36 60 22 82 42C66 38 54 50 60 64C66 76 92 78 112 64C110 94 88 114 60 114C34 114 14 96 8 72Z","#2f5d8a")+P_("M22 90q20-10 38 0t40-4","none",`stroke="#fff" stroke-width="5" stroke-linecap="round"`))],
+    ["Planet",art(`<circle cx="60" cy="60" r="34" fill="#8d6fd1"/>`+P_("M30 48q30 10 62 2M32 74q26 8 54 0","none",`stroke="#b9a2ee" stroke-width="7"`)+`<ellipse cx="60" cy="64" rx="56" ry="15" fill="none" stroke="#e9c766" stroke-width="6" transform="rotate(-18 60 60)"/>`)],
+    ["Butterfly",art([1,-1].map(s=>`<g transform="translate(60 0) scale(${s} 1)">`+P_("M3 52C16 12 52 8 56 28C60 48 36 62 5 62Z","#3b82c4")+P_("M4 64C34 62 50 74 44 92C38 108 12 98 3 70Z","#6fb2e4")+`<circle cx="38" cy="32" r="6" fill="#fff"/></g>`).join("")+P_("M60 38V96M60 40Q52 22 44 18M60 40Q68 22 76 18","none",`stroke="#1d1a22" stroke-width="5" stroke-linecap="round"`))],
+    ["Cherry",art(P_("M40 82Q46 40 82 14M82 80Q74 44 82 14","none",`stroke="#4f7d3f" stroke-width="5" stroke-linecap="round"`)+P_("M82 14Q100 4 112 22Q94 32 82 14Z","#5f9c4a")+`<circle cx="36" cy="88" r="23" fill="#b3202e"/><circle cx="82" cy="88" r="23" fill="#d0303c"/><circle cx="29" cy="80" r="6" fill="#fff9"/><circle cx="75" cy="80" r="6" fill="#fff9"/>`)],
+    ["Daisy",art(Array.from({length:10},(_,i)=>`<ellipse cx="60" cy="30" rx="12" ry="25" fill="#fbf6ea" stroke="#d8cfb8" transform="rotate(${i*36} 60 60)"/>`).join("")+`<circle cx="60" cy="60" r="17" fill="#e9a92f"/>`)]
+  ].map(([n,u])=>[n,u,"square"])};
+const readySize={wide:{w:170,h:62},tall:{w:62,h:170},square:{w:100,h:100}};
+function readyAsk(name,img,shape){
+  const o={img,cut:false,ready:shape},have=of("sticker").find(([,v])=>v.img===img);
+  menuSheet(name.startsWith("Wide ")||name.startsWith("Tall ")?"Blank strip":name,[el("div",{className:"rbig"},el("img",{src:img,alt:name,className:"stk"})),
+    act("Put on the board",()=>{if(!have)add({t:"sticker",...o});pin({t:"sticker-on",...o,...readySize[shape]});draw();toast("On your board")}),
+    have?"":act("Add to my stickers",()=>{add({t:"sticker",...o});draw();toast("Added to your stickers")})]);
+}
+function readyShop(){
+  return Object.entries(READY).flatMap(([group,list])=>[el("h2",{textContent:group}),el("div",{className:"rgrid "+list[0][2]},...list.map(([n,u,s])=>el("button",{type:"button",className:"rcell "+s,ariaLabel:n,onclick:()=>{const y=scrollY;readyAsk(n,u,s);scrollTo(0,y)}},el("img",{src:u,alt:n,className:"stk",draggable:false}))))]);
+}
+function editSticker(id,v){
+  if(!v.ready)return stickerEditor(v,o=>{store(id,{t:"sticker",...o});draw()},()=>{store(id);draw()});
+  menuSheet("Sticker",[el("div",{className:"rbig"},el("img",{src:v.img,alt:"Sticker",className:"stk"})),act("Put on the board",()=>{pin({t:"sticker-on",img:v.img,cut:false,ready:v.ready,...readySize[v.ready]});draw();toast("On your board")}),act("Remove",()=>{store(id);draw()})]);
 }
 function penMenu(id){
 
