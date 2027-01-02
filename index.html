@@ -852,6 +852,10 @@ main input.cpick,.menusheet input.cpick{width:44px!important;min-width:44px!impo
 .cards>.tile{margin:0}.cards{margin:.9rem 0}
 .menusheet>div>.prime{background:var(--btn)!important;color:var(--btnink)!important;border-radius:99px!important;font-weight:750;font-size:1rem;margin-top:.5rem!important;text-align:center}
 :root[style*="color-scheme: light"] .seg .chip:not([aria-pressed=true]){background:none}
+.menusheet>div>.pgrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.5rem!important;align-content:start;background:none!important;padding:.2rem!important;max-height:62vh;overflow-y:auto;overscroll-behavior:contain}
+.menusheet .pgrid .pcell{width:100%;min-width:0;margin:0;content-visibility:auto;contain-intrinsic-size:auto 132px}
+.pcell .rare{display:block;font-size:.72rem;font-weight:650;line-height:1.2;color:#b9bdc8;margin-top:.1rem}.pcell .r1{color:#7fd99a}.pcell .r2{color:#6fb6ff}.pcell .r3{color:#c79bff}.pcell .r4{color:#ffd05c}
+:root[style*="color-scheme: light"] .pcell .rare{color:#5d6270}:root[style*="color-scheme: light"] .pcell .r1{color:#1f7a40}:root[style*="color-scheme: light"] .pcell .r2{color:#1f5fa8}:root[style*="color-scheme: light"] .pcell .r3{color:#7337b8}:root[style*="color-scheme: light"] .pcell .r4{color:#8a5a00}
 
 /* ==== notes: our own paper wall ==== */
 .nx.nx,.nx.nx.nhome{--nbg:var(--bg);--ncard:var(--surf);--nink:var(--ink);--nsub:var(--mut);--nline:var(--hair);--nacc:var(--ink);--nfield:color-mix(in srgb,var(--ink) 9%,transparent);font-family:var(--font,Nunito),system-ui,sans-serif}
@@ -1892,7 +1896,7 @@ function petShelf(p,mine,id){
       ...(mine.length>1?[["Release",()=>releaseAsk(x)]]:[])];bubbles(cx,cy,acts.map(([n,f])=>[n,()=>{shut();f()}]));
   };
   const pet_=(x,cls)=>{
-    const L=look(p,x),b=el("button",{type:"button",className:cls+" pcell",ariaLabel:L.name},el("span",{className:"part",innerHTML:creature(kindOf(x),L)}),el("b",{textContent:(favs.includes(x)?"★ ":"")+L.name}));
+    const L=look(p,x),b=el("button",{type:"button",className:cls+" pcell",ariaLabel:L.name},el("span",{className:"part",innerHTML:creature(kindOf(x),L)}),el("b",{textContent:(favs.includes(x)?"★ ":"")+L.name}),ONES.includes(kindOf(x))?el("small",{className:"rare r"+rarity(L.seed),textContent:L.design||RARE[rarity(L.seed)]+" mix"}):"");
     b.setAttribute("aria-pressed",x===id);
     let t,at,held=false;const off=()=>clearTimeout(t);
     b.addEventListener("pointerdown",e=>{held=false;at=[e.clientX,e.clientY];t=setTimeout(()=>{held=true;eatClick();options(x,...at)},450)});
@@ -3678,6 +3682,13 @@ const PUFFS=(()=>{
 })();
 // three in ten stay a surprise mix, the rest get a design from their rarity
 const puffPick=seed=>{const t=rarity(seed),l=Object.keys(PUFFS).filter(n=>PUFFS[n][0]===t);return l.length&&Math.random()>.3?{design:l[Math.floor(Math.random()*l.length)]}:{}};
+// one of every puff design, plus a random mix of each rarity; anything already owned is skipped
+function everyPuff(){
+  const P=getPet(),mine=myPets(P),looks={...P.looks},puffs=mine.filter(x=>ONES.includes(kindOf(x))),had=new Set(puffs.map(x=>(looks[x]||{}).design||"mix"+rarity(x.split("#")[1]))),add=[];
+  const give=(t,design)=>{let s;do{s=1001+Math.floor(Math.random()*4e9)}while(rarity(s)!==t||mine.includes("Puff#"+s)||add.includes("Puff#"+s));const id="Puff#"+s;add.push(id);if(design)looks[id]={design}};
+  for(const t of [4,3,2,1,0]){for(const n in PUFFS)if(PUFFS[n][0]===t&&!had.has(n))give(t,n);if(!had.has("mix"+t))give(t)}
+  store("game",{...game(),puffs1:true});store("pet",{...P,mine:[...mine,...add],looks});return add.length;
+}
 function penMenu(id){
 
   bubbles(px,py,[["Note",()=>{put({kind:"memo",text:"",w:84,x:40,y:18});document.querySelector('.dsheet input[aria-label="Words"]')?.focus({preventScroll:true})}],["Notes",openNotes],["Write",writeToday],["Edit",()=>{dsel=id;sel=null;draw()}],["Drawer",()=>{stash(id,0);draw()}]]);
@@ -4358,6 +4369,7 @@ function draw(){
   if(cfg().home3&&!cfg().home4&&loaded&&(!icol||got))setTimeout(()=>{if(!cfg().home4){const s=cfg();store("settings",{...s,home4:true,homeOff:[...new Set([...(s.homeOff||[]),"tonight","todos","counts","tips","payday"])]});draw()}},600);
   if(!cfg().home2&&loaded&&(!icol||got))setTimeout(()=>{if(!cfg().home2){store("settings",{...cfg(),home2:true,homeOff:Object.keys(HOME).filter(k=>!["quick","tonight","todos","counts"].includes(k))});draw()}},200);
   if(!game().all1&&loaded&&(!icol||got))setTimeout(()=>{if(!game().all1){unlockAll();draw();toast("Everything is unlocked")}},300);
+  if(!game().puffs1&&loaded&&(!icol||got)&&(game().days||[]).some(d=>d<"2027-01-02"))setTimeout(()=>{if(!game().puffs1){const n=everyPuff();draw();toast(n+" new puffs in your pets")}},1800);
   if(!game().refund1&&loaded&&(!icol||got))setTimeout(()=>{const g=game();if(!g.refund1){const n=myPets(getPet()).filter(x=>ONES.includes(kindOf(x))).length,pts=n*PRICE+5000;store("game",{...g,pts:g.pts+pts,refund1:true});draw();toast(pts.toLocaleString()+" points added")}},900);
   if(!game().gift1&&loaded&&(!icol||got))setTimeout(()=>{const g=game();if(!g.gift1){store("game",{...g,pts:g.pts+500,gift1:true});draw();toast("500 points added")}});
   if(!cfg().shop2&&loaded&&(!icol||got))setTimeout(()=>{if(!cfg().shop2){shopKeep();draw()}});
