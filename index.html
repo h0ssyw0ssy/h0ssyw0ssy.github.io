@@ -3273,6 +3273,8 @@ const WSHAPE={ // path, top, eye y, mouth y, half width at the middle, bottom
   drake:["M58 56C70 40 130 40 142 56C154 70 156 90 150 104C168 130 172 166 154 182C126 190 74 190 46 182C28 166 32 130 50 104C44 90 46 70 58 56Z",46,80,124,60,182],
   block:["M44 70C62 58 138 58 156 70C170 104 170 150 156 180C128 190 72 190 44 180C30 150 30 104 44 70Z",62,104,134,60,182],
   tall:["M70 176C58 140 66 96 64 60C64 40 80 34 100 34S136 40 136 60C134 104 144 142 130 176C116 188 84 188 70 176Z",36,76,106,36,180],
+  bw:["M36 84C58 72 142 72 164 84C180 112 180 154 166 180C134 190 66 190 34 180C20 154 20 112 36 84Z",76,114,142,68,182],
+  bt:["M52 54C68 42 132 42 148 54C160 92 162 146 150 180C126 190 74 190 50 180C38 146 40 92 52 54Z",46,86,118,52,182],
   egg:["M100 34C140 34 156 82 150 130C146 168 130 186 100 186S54 168 50 130C44 82 60 34 100 34Z",36,80,124,50,182],
   round:["M100 58C146 58 166 92 164 128C162 168 134 186 100 186S38 168 36 128C34 92 54 58 100 58Z",60,104,138,62,182],
   pear:["M100 44C126 44 136 66 138 90C164 108 170 148 156 170C144 190 56 190 44 170C30 148 36 108 62 90C64 66 74 44 100 44Z",46,82,116,58,182],
@@ -3287,21 +3289,31 @@ const WSHAPE={ // path, top, eye y, mouth y, half width at the middle, bottom
 function weirdSpec(kind,seed){
   if(!ONES.includes(kind))return WEIRD[kind]||WEIRD.Cat;
   const r=rng((+seed||7)*31+ONES.indexOf(kind)),p=s=>{const a=s.split(",");return a[Math.floor(r()*a.length)]};
-  const base={Original:{sh:p("egg,round,bean,pear,drop,block"),ear:p("point,horn,big,long,round"),tail:p("curl,arrow,brush,puff"),x:p("wings,arms,tuft,antennae")},Serpent:{sh:"noodle",ear:"horn",tail:"arrow",pat:"rings",x:""},
-    Skyling:{sh:p("round,egg,drop"),ear:p("point,tuft"),tail:"fan",x:"wings float"},Stag:{sh:p("tall,pear"),ear:"leaf",tail:"puff",x:"antlers"},Wisp:{sh:"ghost",x:"float flametuft"},Sprite:{sh:"round",ear:p("elf,leaf"),x:"antennae wings"},
-    Puff:{sh:"cloud",x:"face tuft"},Axo:{sh:"bean",tail:"fin",x:"gills"},Moth:{sh:"egg",ear:"fluff",x:"wings antennae"},Jelly:{sh:"ghost",x:"tentacles float"},Golem:{sh:"block",pat:"cracks",x:"arms nubs"},
+  const base={Original:{sh:p("block,block,bw,bt"),ear:p("point,horn,big,long,round"),tail:p("curl,arrow,brush,puff"),x:p("wings,arms,tuft,antennae")},Serpent:{sh:"noodle",ear:"horn",tail:"arrow",pat:"rings",x:""},
+    Skyling:{sh:p("bw,block"),ear:p("point,tuft"),tail:"fan",x:"wings float"},Stag:{sh:p("bt,block"),ear:"leaf",tail:"puff",x:"antlers"},Wisp:{sh:"ghost",x:"float flametuft"},Sprite:{sh:"bw",ear:p("elf,leaf"),x:"antennae wings"},
+    Puff:{sh:"cloud",x:"face tuft"},Axo:{sh:"bw",tail:"fin",x:"gills"},Moth:{sh:"block",ear:"fluff",x:"wings antennae"},Jelly:{sh:"ghost",x:"tentacles float"},Golem:{sh:"block",pat:"cracks",x:"arms nubs"},
     Mech:{sh:"block",pat:"panel",x:"antennae bolts arms"},Shade:{sh:p("drop,ghost"),ear:"horn",x:"float"},Lurker:{sh:p("wide,slime"),x:"drips"}}[kind];
-  return {pat:p("belly,spots,stripes,dots,chest,scribble,vees"),m:p("fang,grin,teeth,wide,oh,roar,smirk"),ey:p("two,two,one,three"),...base};
+  return {pat:p("belly,spots,stripes,dots,chest,scribble,vees"),m:p("fang,grin,teeth,wide,oh,roar,smirk"),ey:"two",br:p("a,a,s,"),...base};
 }
-// picked designs: cat mouths and dragon eyes are choices in "Make it yours", open to every pet
+// the tiger is the model: same chunky build, same even eyes. br = brows (a angry, s soft, none = plain)
+const LIKE_TIGER={
+  Dog:{sh:"block",br:"s"},Fox:{sh:"block",ear:"point",m:"fang",br:"a"},Bunny:{sh:"block"},Koala:{sh:"block"},Penguin:{sh:"bt",br:"a"},Unicorn:{sh:"block",br:"s"},
+  Panda:{sh:"block",m:"roar",br:""},Lion:{sh:"block",m:"roar",br:"a"},Hamster:{sh:"bw"},Raccoon:{sh:"block",m:"fang",br:""},"Red panda":{sh:"block",ear:"round",m:"fang"},Pig:{sh:"bw"},Cow:{sh:"block"},
+  Deer:{sh:"bt"},Elephant:{sh:"block"},Owl:{sh:"bt",br:"a"},Wolf:{sh:"block",m:"roar",br:"a"},"Snow leopard":{sh:"block",m:"roar",br:"a"},Panther:{sh:"block",ear:"round",m:"roar",br:"a"},
+  Kitsune:{sh:"block",ear:"point",m:"fang",br:"a"},Shiba:{sh:"block",m:"fang",br:"s"},Capybara:{sh:"bw"},Axolotl:{sh:"bw"},Phoenix:{sh:"bt",br:"a"},Horse:{sh:"bt"},Zebra:{sh:"bt"},Giraffe:{sh:"bt"},
+  Goat:{sh:"block"},Corgi:{sh:"bw",ear:"point",br:"s"},Husky:{sh:"block",m:"roar",br:"",pat:"chest"},Cheetah:{sh:"block",m:"roar",br:"a"},"Brown bear":{sh:"block",m:"roar",br:"a"},"Polar bear":{sh:"bw",m:"roar",br:"a"},
+  Bird:{sh:"bw",br:"a"},Duck:{sh:"bw"},Parrot:{sh:"bt",br:"a"},Frog:{sh:"bw"},
+  Vampire:{sh:"block",br:"a"},Frankenstein:{br:"s"},Mummy:{sh:"bt",ey:"two",m:"fang"},Werewolf:{sh:"block",br:"a"},Zombie:{sh:"block",ey:"two",br:"s"},Skeleton:{sh:"bt"},Witch:{sh:"block",br:"a"},
+  Centaur:{sh:"bw",br:"a"},Minotaur:{br:"a"},Medusa:{sh:"block",m:"fang",br:"a"},Cyclops:{sh:"block",m:"roar"},Yeti:{br:"a"},Kraken:{m:"roar",br:"a"},Goblin:{sh:"bw",br:"a"},Mermaid:{sh:"bt"},Gargoyle:{m:"roar",br:"a"},Slime:{br:"s"}};
+Object.entries(LIKE_TIGER).forEach(([k,o])=>Object.assign(WEIRD[k],o));WEIRD.Tiger.br="a";
 const MOUTHS=[["neat","Neat"],["nip","Nip"],["meow","Meow"],["fang","Fang"],["grin","Grin"],["roar","Roar"]];
-Object.assign(WEIRD.Cat,{sh:"catsit",ear:null,tail:"curl",pat:"chest",m:"neat",ey:"two",x:"whisk"});
-Object.assign(WEIRD.Dragon,{sh:"drake",ear:"horn",tail:"arrow",pat:"rings",m:"muzzle",ey:"mean",x:"wings spikes"});
+Object.assign(WEIRD.Cat,{sh:"block",ear:"point",tail:"curl",pat:"chest",m:"nip",ey:"two",x:"whisk",br:""});
+Object.assign(WEIRD.Dragon,{sh:"block",ear:"horn",tail:"arrow",pat:"rings",m:"muzzle",ey:"two",x:"wings spikes",br:"a"});
 function weirdArt(kind,L,mood=70){
   const id="w"+(++uidN),base=DEF[kind],K="#16130f";let B=L.body,M=L.mark,W=L.belly,E=L.eye;
   if(ONES.includes(kind)){const R=rng(L.seed),h=R()*360,h2=(h+40+R()*120)%360;
     if(L.body===base[0])B=hsl(h,.55+R()*.3,.55+R()*.15);if(L.mark===base[1])M=hsl(h2,.6,.45);if(L.belly===base[2])W=hsl(h,.6,.87);if(L.eye===base[3])E=hsl((h+170)%360,.7,.35)}
-  let sp=weirdSpec(kind,L.seed);if(L.look==="fierce")sp={...sp,ey:"mean"};else if(L.look==="friendly")sp={...sp,ey:"two"};const [body,top,ey,my,hw,bot]=WSHAPE[sp.sh],X=" "+(sp.x||"")+" ",has=k=>X.includes(" "+k+" "),float=has("float");
+  let sp=weirdSpec(kind,L.seed);if(L.look==="fierce")sp={...sp,ey:"two",br:"a"};else if(L.look==="friendly")sp={...sp,ey:"two",br:""};const [body,top,ey,my,hw,bot]=WSHAPE[sp.sh],X=" "+(sp.x||"")+" ",has=k=>X.includes(" "+k+" "),float=has("float");
   const P=(d,f=B,s=K,w=4,x="")=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`,S=(d,c=K,w=3.5,x="")=>P(d,"none",c,w,x),F=(d,f)=>P(d,f,"none",0);
   const C=(x,y,r,f,s="none",w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`,O=(x,y,a,b,f,x2="")=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${x2}/>`;
   const flip=s=>`<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`,both=s=>s+flip(s),g=(c,s)=>`<g class="${c}">${s}</g>`;
@@ -3330,11 +3342,11 @@ function weirdArt(kind,L,mood=70){
     fin:()=>P(`M${x-10} 160C${x+24} 166 ${x+30} 130 ${x+52} 116C${x+48} 138 ${x+58} 144 ${x+62} 150C${x+46} 150 ${x+40} 178 ${x-8} 178Z`,M)};
   let behind="",marks="",front="",face="";
   if(has("spikes"))behind+=P(`M${R0-26} ${top+4}l26 2-14 18 30 6-20 17 28 14-26 14 24 20-30 8Z`,M);
-  if(sp.ear)behind+=EAR[sp.ear]();
+  if(sp.ear==="flop")front+=EAR.flop();else if(sp.ear)behind+=EAR[sp.ear]();
   if(sp.tail&&sp.tail!=="none")behind+=g("m-tail",TAIL[sp.tail]());
   if(has("wings"))behind+=g("m-wing",both(P(`M${L0+14} 104C${L0-30} 74 ${L0-36} 108 ${L0-18} 116C${L0-34} 124 ${L0-22} 144 ${L0+12} 134Z`,M)));
   if(has("gills"))behind+=g("m-wing",both([-28,2,32].map(a=>`<g transform="rotate(${a} ${L0+14} ${ey+8})">${S(`M${L0+14} ${ey+8}H${L0-24}`,K,13)}${S(`M${L0+14} ${ey+8}H${L0-24}`,M,6)}</g>`).join("")));
-  if(has("lionmane"))behind+=P(Array.from({length:16},(_,i)=>{const a=i*Math.PI/8,b=a+Math.PI/16;return (i?"L":"M")+(100+Math.cos(a)*84).toFixed(0)+" "+(118+Math.sin(a)*74).toFixed(0)+"L"+(100+Math.cos(b)*66).toFixed(0)+" "+(118+Math.sin(b)*58).toFixed(0)}).join("")+"Z",M);
+  if(has("lionmane"))behind+=P(Array.from({length:16},(_,i)=>{const a=i*Math.PI/8,b=a+Math.PI/16;return (i?"L":"M")+(100+Math.cos(a)*98).toFixed(0)+" "+(112+Math.sin(a)*88).toFixed(0)+"L"+(100+Math.cos(b)*80).toFixed(0)+" "+(112+Math.sin(b)*72).toFixed(0)}).join("")+"Z",M);
   if(has("cape"))behind+=P("M62 100L14 196Q40 184 56 196Q72 182 100 192Q128 182 144 196Q160 184 186 196L138 100Z","#a8222a");
   if(has("mane"))behind+=P(`M${R0-18} ${top+6}q34 4 22 30q24 6 8 30q22 14 0 32q14 18-8 30l-26-24Z`,M);
   if(has("snakes"))behind+=[[-70,0],[-38,1],[-8,2],[26,0],[60,1]].map(([a,i])=>`<g class="m-snake s${i}"><g transform="rotate(${a} 100 100)">${S("M100 70q-16-18 0-30t0-26",K,15)}${S("M100 70q-16-18 0-30t0-26","#4fae6a",8)}${C(100,13,10,"#4fae6a",K,3.5)}${C(97,11,2.4,K)}${C(104,11,2.4,K)}</g></g>`).join("");
@@ -3371,9 +3383,17 @@ function weirdArt(kind,L,mood=70){
     const pup=look_==="glow"?C(cx,cy,r*.62,E)+C(cx,cy,r*.34,K):look_==="star"?F(`M${cx} ${cy-r*.7}l${r*.18} ${r*.48} ${r*.52} ${r*.04}-${r*.4} ${r*.34} ${r*.14} ${r*.5}-${r*.44}-${r*.28}-${r*.44} ${r*.28} ${r*.14}-${r*.5}-${r*.4}-${r*.34} ${r*.52}-${r*.04}z`,K):C(cx+(cx<100?3:-2),cy+2,r*.42,K);
     const lid=look_==="sleepy"?F(`M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}Z`,dark)+S(`M${cx-r} ${cy}H${cx+r}`,K,3.5):look_==="cool"?F(`M${cx-r*.93} ${cy-r*.36}A${r} ${r} 0 0 1 ${cx+r*.93} ${cy-r*.36}Z`,dark)+S(`M${cx-r} ${cy-r*.36}L${cx+r} ${cy-r*.36}`,K,4):"";
     return C(cx,cy,r,white,K,3.5)+pup+C(cx-r*.22,cy-r*.28,r*.16,"#fff")+lid};
-  const roarBrow=sp.m==="roar"?both(S(`M66 ${ey-20}L90 ${ey-11}`,K,4.5)):"";
-  const EY={two:()=>sp.m==="roar"?both(shut?eye(76,ey,7):C(76,ey,6.5,K))+roarBrow:eye(84,ey,16)+eye(118,ey-5,10.5),
-    one:()=>eye(100,ey,sp.sh==="egg"?25:20),three:()=>eye(72,ey+2,10)+eye(100,ey-8,15)+eye(128,ey+2,10),
+  const dx=Math.max(12,Math.min(24,hw*.4)),el_=100-dx,ee=has("stalks")?ey-26:ey,ex_=has("stalks")?70:el_;
+  const lumB=c=>/^#[0-9a-f]{6}$/i.test(c)?(parseInt(c.slice(1,3),16)*.3+parseInt(c.slice(3,5),16)*.59+parseInt(c.slice(5,7),16)*.11)/255:/^hsl/.test(c)?.5:.5;
+  const under=sp.pat==="mask"||sp.pat==="panda"?M:B,pale=lumB(under)<.3,ec=pale?"#fff6df":K;
+  const dotEye=(cx,cy,r=6.5)=>{
+    if(shut)return S(`M${cx-r-2} ${cy+2}q${r+2} ${mood<=30?r:-r-2} ${2*r+4} 0`,ec,4.5);
+    if(look_==="glow"&&kind!=="Tiger")return C(cx,cy,r+6,E,"none",0).replace("fill=",'opacity=".4" fill=')+C(cx,cy,r+1,E,K,2.5)+C(cx,cy,2.5,"#fff");
+    if(look_==="star")return F(Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?4:9.5;return (i?"L":"M")+(cx+Math.cos(a)*q).toFixed(1)+" "+(cy+Math.sin(a)*q).toFixed(1)}).join("")+"Z",ec);
+    if(look_==="cool"||look_==="sleepy"){const h=look_==="cool"?-1:1;return F(`M${cx-r-1} ${cy+h}A${r+1} ${r+1} 0 0 0 ${cx+r+1} ${cy+h}Z`,ec)+S(`M${cx-r-3.5} ${cy+h}H${cx+r+3.5}`,ec,4)}
+    return C(cx,cy,r,ec)};
+  const brow=sp.br==="a"?both(S(`M${ex_-10} ${ee-20}L${ex_+14} ${ee-11}`,ec,4.5)):sp.br==="s"?both(S(`M${ex_-9} ${ee-14}Q${ex_} ${ee-20} ${ex_+9} ${ee-17}`,ec,4)):"";
+  const EY={two:()=>both(dotEye(ex_,ee))+brow,one:()=>eye(100,ey,18),three:()=>both(dotEye(ex_-2,ey+3,5.5))+dotEye(100,ey-8,6.5),
     mean:()=>(shut?both(eye(76,ey,12)):both(P(`M62 ${ey-8}L94 ${ey+2}Q88 ${ey+16} 74 ${ey+13}Q62 ${ey+8} 62 ${ey-8}Z`,look_==="glow"?E:"#ffd23e",K,3.5)+O(80,ey+5,2.8,7,K)))+both(S(`M58 ${ey-17}L95 ${ey-4}`,K,5.5)),
     droop:()=>eye(82,ey,15)+eye(120,ey+12,10),sockets:()=>both(O(80,ey,14,16,K)+(shut?"":C(80,ey+2,4,E==="#000000"?"#6fe3d0":"#fff"))),
     glowdots:()=>both(C(84,ey,11,E,"none",0).replace('fill=','opacity=".35" fill=')+C(84,ey,5,"#fff")),alien:()=>both(`<g transform="rotate(28 80 ${ey})">${O(80,ey,13,22,K)}${O(76,ey-8,3.5,5,"#fff")}</g>`)};
@@ -3400,7 +3420,7 @@ function weirdArt(kind,L,mood=70){
   if(has("cheeks"))face+=both(O(62,my-2,13,9,"#ff7f9f",'opacity=".6"'));
   if(has("beard"))front+=P(`M90 ${my+18}q2 30 10 36q8-6 10-36q-10 8-20 0Z`,W);
   if(has("ring"))front+=S(`M92 ${my+6}a9 10 0 1 0 17 0`,"#f2c14e",4);
-  if(has("rings"))marks+=both(C(84,ey,23,W));
+  if(has("rings"))marks+=both(C(el_,ey,18,W));
   if(has("lazy"))front+=C(128,top+2,11,"#f28a2a",K,3.5)+S(`M128 ${top-9}q4-8 10-8`,"#3f8f4a",4);
   if(has("cheeks")||has("tufts"))front+=has("tufts")?both(P(`M${L0+4} ${ey+4}l-18 8 16 6-14 14 22 0Z`)):"";
   if(has("bolts"))front+=both(P(`M${L0-14} ${my-12}h16v14h-16Z`,"#b9bfc9")+P(`M${L0-18} ${my-16}h7v22h-7Z`,"#b9bfc9"));
@@ -3412,13 +3432,13 @@ function weirdArt(kind,L,mood=70){
   if(has("witchhat"))front+=P(`M68 ${top+14}Q88 ${top-14} 96 ${top-40}Q118 ${top-46} 130 ${top-28}Q112 ${top-30} 114 ${top-18}Q124 ${top} 132 ${top+14}Z`,"#2d2340")+P(`M46 ${top+14}Q100 ${top-2} 154 ${top+14}Q100 ${top+32} 46 ${top+14}Z`,"#2d2340")+S(`M72 ${top+8}Q100 ${top+18} 128 ${top+8}`,"#e8823a",5);
   if(has("drips"))front+=O(68,bot-40,6,9,"#fff",'opacity=".45"')+C(166,150,6,B,K,3)+C(30,158,4,B,K,3);
   const one=sp.ey==="one";
-  const A={hx:100,top:top+4,r:Math.min(44,Math.max(30,hw*.74)),ex:one?100:sp.m==="roar"&&!sp.ey?76:84,e2x:one?null:sp.m==="roar"&&!sp.ey?124:118,ey:ey-(sp.ey?0:2),nx:100,ny:Math.min(my+22,bot-22),bx:100,by:134};
+  const A={hx:100,top:top+4,r:Math.min(44,Math.max(30,hw*.74)),ex:one?100:ex_,e2x:one?null:200-ex_,ey:ee,nx:100,ny:Math.min(my+22,bot-22),bx:100,by:134};
   const w=wearArt(L.extra,A),spots=[[6,62],[194,44],[0,130],[200,120],[26,18],[176,10],[10,178],[196,172]];
   const spark=(a,b,q,c)=>F(`M${a} ${b-q}Q${a} ${b} ${a+q} ${b}Q${a} ${b} ${a} ${b+q}Q${a} ${b} ${a-q} ${b}Q${a} ${b} ${a} ${b-q}Z`,c);
   const aura={glow:O(100,120,112,112,`url(#${id}a)`),sparkles:spots.map(([a,b],i)=>spark(a,b,7+i%3*3,["#ffd54a","#fff","#9fd8ff"][i%3])).join(""),flames:F("M30 208C8 170 36 160 30 126C52 146 48 100 72 88C70 120 90 110 90 72C118 96 104 114 130 122C132 94 154 92 154 70C184 110 164 132 178 150C194 140 194 122 190 114C218 158 196 188 182 208Z","#ff7a2a99"),
     petals:spots.map(([a,b],i)=>O(a,b,4,8,i%2?"#f9a8c8":"#ffd1e0",`transform="rotate(${i*47} ${a} ${b})"`)).join(""),hearts:spots.map(([a,b],i)=>F(`M${a} ${b+6}C${a-13} ${b-3} ${a-4} ${b-11} ${a} ${b-4}C${a+4} ${b-11} ${a+13} ${b-3} ${a} ${b+6}Z`,i%2?"#ff5c8a":"#ff9ab5")).join(""),bubbles:spots.map(([a,b],i)=>O(a,b,5+i%3*3,5+i%3*3,"#bfe8ff55",'stroke="#7cc4ea" stroke-width="1.600"')).join("")}[L.aura]||moreAura(L.aura,spots);
   const clipped=marks?`<clipPath id="${id}c"><path d="${body}"/></clipPath><g clip-path="url(#${id}c)">${marks}</g>`+S(body,K,4.5):"";
-  return `<svg class="real mon weird" viewBox="-20 -22 240 244" role="img" aria-label="${kind}"><defs><radialGradient id="${id}a"><stop offset=".3" stop-color="#fff2a0" stop-opacity=".85"/><stop offset="1" stop-color="#fff2a0" stop-opacity="0"/></radialGradient></defs>${O(100,211,62,7,"#00000030")}${aura}<g class="move"><g class="m-all${float?" m-float":""}"><g transform="translate(0 ${float?0:lift})">${w.behind}<g class="m-body">${behind}${P(body,B,K,4.5)}${clipped}<g class="m-head">${face}</g>${front}${w.body}${w.head}</g>${legs}</g></g></g></svg>`;
+  return `<svg class="real mon weird" viewBox="-20 -22 240 244" role="img" aria-label="${kind}"><defs><radialGradient id="${id}a"><stop offset=".3" stop-color="#fff2a0" stop-opacity=".85"/><stop offset="1" stop-color="#fff2a0" stop-opacity="0"/></radialGradient></defs>${O(100,211,62,7,"#00000030")}${aura}<g class="move"><g class="m-all${float?" m-float":""}"><g transform="translate(0 ${float?0:lift})">${w.behind?`<g transform="translate(100 0) scale(${Math.max(1,hw/44).toFixed(2)} 1) translate(-100 -12)">${w.behind}</g>`:""}<g class="m-body">${behind}${P(body,B,K,4.5)}${clipped}<g class="m-head">${face}</g>${front}${w.body}${w.head}</g>${legs}</g></g></g></svg>`;
 }
 function penMenu(id){
 
