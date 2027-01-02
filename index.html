@@ -2000,8 +2000,8 @@ function openPack(pack){
   const hint=el("p",{textContent:"Tap to open"}),box=el("div",{className:"packbox"},pouch,hint);
   pouch.onclick=()=>{pouch.classList.add("shake");pouch.onclick=null;setTimeout(()=>{
     const done=go=>{const y=scrollY;box.remove();if(go){tab="pet"}draw();scrollTo(0,go?0:y)};
-    box.replaceChildren(el("div",{className:"reveal",innerHTML:creature(kind,look(getPet(),id),80)}),el("h2",{textContent:look(getPet(),id).name}),el("p",{textContent:ONES.includes(kind)?RARE[rarity(id.split("#")[1])]+" creature. There is no other one like it.":fresh.length?"New to your collection":"Another one for your family"}),
-      el("div",{className:"row"},chip("Meet it",()=>done(true)),chip("Keep shopping",()=>done(false))));confetti();},700)};
+    box.replaceChildren(el("div",{className:"reveal",innerHTML:creature(kind,look(getPet(),id),80)}),el("h2",{textContent:look(getPet(),id).name}),el("p",{textContent:ONES.includes(kind)?RARE[rarity(id.split("#")[1])]+" creature, one of a kind":fresh.length?"New to your collection":"Another one for your family"}),
+      el("div",{className:"row"},chip("Meet it",()=>done(true)),(()=>{let sure=!ONES.includes(kind)||rarity(id.split("#")[1])<2;const b=chip("Release +"+BACK,()=>{if(!sure){sure=true;b.textContent="Tap again";return}releaseThese([id]);const Q=getPet(),was=curPet(P);if(myPets(Q).includes(was))store("pet",{...Q,cur:was,kind:kindOf(was)});done(false)});return b})(),chip("Keep shopping",()=>done(false))));confetti();},700)};
   document.body.append(box);draw();
 }
 function packShop(){
