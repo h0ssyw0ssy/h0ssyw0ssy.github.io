@@ -886,6 +886,7 @@ body:has(.nx) .menusheet{z-index:40}body:has(.nx) .toast{z-index:45}
 .menusheet>div>.ninks{display:flex!important;justify-content:space-between!important;gap:0}
 .nx .ntop .nic svg{stroke-width:2.4}
 :root[style*="color-scheme: light"] .nx .nface{background:color-mix(in srgb,#fff 74%,var(--bg))}
+.wearhint{display:block;margin:.2rem 0 .7rem;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -1944,9 +1945,9 @@ function dressUp(p,id,L,style,save,name,color){
   const bar=el("div",{className:"pgroups cats"},...tabs.map(n=>{const b=el("button",{type:"button",textContent:n,onclick:()=>{const y=scrollY;dressTab=n;draw();scrollTo(0,y)}});b.setAttribute("aria-pressed",dressTab===n);return b}));
   const tile=(label,on,art,fn,bg)=>{const a=el("span",{className:"wart"});if(bg){a.classList.add("fill");a.style.background=bg}else a.innerHTML=art;const b=el("button",{type:"button",className:"wcell have",ariaLabel:label,onclick:()=>{const y=scrollY;fn();scrollTo(0,y)}},a,el("b",{textContent:label}));b.setAttribute("aria-pressed",on);return b};
   const me=o=>creature(kind,{...L,...o}),grid=(...kids)=>el("div",{className:"wgrid"},...kids);let body;
-  const worn=wearGroups().find(g=>g[0]===dressTab);
+  const shelf=wearGroups().find(g=>g[0]===dressTab);
   if(dressTab==="Mouth")body=grid(tile("Original",!L.mouth,me({mouth:""}),()=>style({mouth:""})),...MOUTHS.filter(([k])=>k!==weirdSpec(kind,L.seed).m).map(([k,n])=>tile(n,L.mouth===k,me({mouth:k}),()=>style({mouth:k}))));
-  else if(worn)body=grid(tile("Nothing",!L.extra||L.extra==="none",me({extra:"none"}),()=>style({extra:"none"})),...worn[1].filter(k=>owns("wear",k)).map(k=>tile(thing("wear",k),L.extra===k,me({extra:k}),()=>style({extra:k}))));
+  else if(shelf){const bare=takeOff(L.extra,dressTab);body=el("div",{},el("small",{className:"wearhint",textContent:"Wear one from each group at the same time. Tap again to take it off."}),grid(tile("Nothing",!worn(L.extra).some(k=>wearSpot(k)===dressTab),me({extra:bare}),()=>style({extra:bare})),...shelf[1].filter(k=>owns("wear",k)).map(k=>tile(thing("wear",k),worn(L.extra).includes(k),me({extra:putOn(L.extra,k)}),()=>style({extra:putOn(L.extra,k,true)})))))}
   else if(dressTab==="Glow")body=grid(tile("None",!L.aura||L.aura==="none",me({aura:"none"}),()=>style({aura:"none"})),...AURAS.filter(k=>owns("aura",k)).map(k=>tile(thing("aura",k),L.aura===k,me({aura:k}),()=>style({aura:k}))));
   else if(dressTab==="Eyes")body=grid(...["classic","fierce","friendly","happy","cool","glow","star","sleepy"].map(k=>tile(k[0].toUpperCase()+k.slice(1),(L.look||"classic")===k,me({look:k}),()=>style({look:k}))));
   else if(dressTab==="Rooms")body=grid(tile("Sky",!p.den||p.den==="classic","",()=>save({den:"classic"}),"linear-gradient(#8fc9f0,#d9efff 60%,#6aa84f 60%)"),...Object.keys(ROOMS).filter(k=>owns("room",k)).map(k=>tile(thing("room",k).replace(/ room$/,""),p.den===k,"",()=>save({den:k}),ROOMS[k])));
@@ -1982,7 +1983,7 @@ function useWare(type,key){
   if(type==="board"){store("settings",{...cfg(),board:key==="cork"?"":key,boardColor:""});go("board")}
   else if(type==="desk"){store("settings",{...cfg(),wood:key,woodColor:""});go("board")}
   else if(type==="room"){store("pet",{...P,den:key});go("pet")}
-  else wear(type==="wear"?{extra:key}:{aura:key});
+  else wear(type==="wear"?{extra:putOn(((P.looks||{})[curPet(P)]||{}).extra,key)}:{aura:key});
 }
 function ware(type,key){
   const have=owns(type,key),b=el("button",{type:"button",className:"wcell"+(have?" have":""),onclick:()=>have?useWare(type,key):buyAsk(type,key)},wareArt(type,key),el("b",{textContent:thing(type,key).replace(/ (board|room)$/,"")}),el("small",{textContent:have?"Yours":PRICE+" pts"}));
@@ -2030,7 +2031,7 @@ function shopKeep(){
   of("deskit").forEach(([,v])=>DECOR[v.kind]&&add_("decor",v.kind));of("decor").forEach(([,v])=>add_("decor",v.kind));
   of("page").forEach(([,v])=>(v.dec||[]).forEach(x=>x.as==="decor"&&add_("decor",x.kind)));of("extra").forEach(([,v])=>add_("decor",v.thing));
   const s=cfg(),P=getPet();add_("board",s.board);add_("desk",s.wood||"oak");add_("room",P.den);
-  Object.values(P.looks||{}).forEach(x=>{add_("wear",x.extra);add_("aura",x.aura)});
+  Object.values(P.looks||{}).forEach(x=>{worn(x.extra).forEach(y=>add_("wear",y));add_("aura",x.aura)});
   store("game",{...game(),owned:[...have]});store("settings",{...cfg(),shop2:true});
 }
 const PROMPTS=["What made you smile today?","Best moment of your shift?","What are you proud of lately?","What do you want next week to feel like?","Something you want to remember","What drained you, and what filled you up?","Three things you are grateful for","If tomorrow goes great, what happened?"];
@@ -2301,6 +2302,7 @@ const hsl=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return M
 
 // ---- outfits and auras shared by every creature ----
 function wearArt(w,A){
+  const many=worn(w);if(many.length>1){const order=["Back","Neck","Extras","Hats","Face"],all=many.sort((a,b)=>order.indexOf(wearSpot(a))-order.indexOf(wearSpot(b))).map(x=>wearArt(x,A));return {head:all.map(o=>o.head).join(""),body:all.map(o=>o.body).join(""),behind:all.map(o=>o.behind).join("")}}
   const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`,S=(d,c,n,x="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${n}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`,O=(x,y,rx,ry,f,x2="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${x2}/>`;
   const hat=s=>`<g transform="translate(${A.hx} ${A.top}) scale(${A.r/22})">${s}</g>`,nk=s=>`<g transform="translate(${A.nx} ${A.ny}) scale(${Math.max(.8,A.r/24)})">${s}</g>`,k=Math.max(1,A.r/30),two=A.e2x!=null,eyes=two?[A.ex,A.e2x]:[A.ex],out={head:"",body:"",behind:""};
   const H={"crown":()=>P("M-14 2l-3-20 9 9 8-13 8 13 9-9-3 20z","#e8b830"),"party hat":()=>P("M-13 3L2-30 15 1Q0 8-13 3Z","#d8508a")+O(2,-31,4,4,"#f2c14e"),"chef hat":()=>P("M-13-4C-26-8-22-28-8-24C-6-36 14-36 14-24C28-28 30-8 16-5V5H-13Z","#fff",'stroke="#cfc8bc"'),
@@ -3482,6 +3484,11 @@ function weirdArt(kind,L,mood=70){
   const clipped=marks?`<clipPath id="${id}c"><path d="${body}"/></clipPath><g clip-path="url(#${id}c)">${marks}</g>`+S(body,K,4.5):"";
   return `<svg class="real mon weird" viewBox="-20 -22 240 244" role="img" aria-label="${kind}"><defs><radialGradient id="${id}a"><stop offset=".3" stop-color="#fff2a0" stop-opacity=".85"/><stop offset="1" stop-color="#fff2a0" stop-opacity="0"/></radialGradient></defs>${O(100,211,62,7,"#00000030")}${aura}<g class="move"><g class="m-all${float?" m-float":""}"><g transform="translate(0 ${float?0:lift})">${w.behind?`<g transform="translate(100 0) scale(${Math.max(1,hw/44).toFixed(2)} 1) translate(-100 -12)">${w.behind}</g>`:""}<g class="m-body">${behind}${P(body,B,K,4.5)}${clipped}<g class="m-head">${face}</g>${front}${w.body}${w.head}</g>${legs}</g></g></g></svg>`;
 }
+// a pet can wear one thing from each group at once, kept as "crown+glasses+scarf"
+const worn=x=>x&&x!=="none"?String(x).split("+").filter(Boolean):[];
+const wearSpot=k=>Object.keys(WEARCATS).find(g=>WEARCATS[g].includes(k))||"Extras";
+const putOn=(x,k,off)=>{const now=worn(x),rest=now.filter(y=>wearSpot(y)!==wearSpot(k));return (off&&now.includes(k)?rest:[...rest,k]).join("+")||"none"};
+const takeOff=(x,spot)=>worn(x).filter(y=>wearSpot(y)!==spot).join("+")||"none";
 // ---- pets: simple soft shapes, soft lines, the tiger's eyes ----
 Object.entries({Tiger:["#f0913a","#4a2418","#fff3e0"],Cat:["#9aa0b4","#6c7288","#f7f4f0"],Dog:["#d9a066","#8f5c38","#fff6ea"],Fox:["#ea7138","#5a2a22","#fff3e6"],Bunny:["#f3e8dc","#f4b4ba","#fffdf9"],Dragon:["#58b893","#7c64c0","#fdf0c4"],Owl:["#a9784f","#7d5334","#fdeed2"],Penguin:["#4a5f86","#33456a","#fffdf8"],Bird:["#58b4e0","#2f86b8","#fff3c9"],Panda:["#fbf8f2","#3a3236","#ffffff"],Panther:["#45405a","#2c283c","#6a6480"]}).forEach(([k,c])=>{DEF[k]=[...c,DEF[k][3]]});
 const RARE=["Common","Uncommon","Rare","Epic","Legendary"];
@@ -3612,13 +3619,13 @@ function softArt(kind,L,mood=70){
   if(o.split){const half=(s,x)=>`<g clip-path="url(#${id}${x?"r":"l"})">${s}</g>`;defs+=`<clipPath id="${id}l"><path d="M0 0H100V220H0Z"/></clipPath><clipPath id="${id}r"><path d="M100 0H200V220H100Z"/></clipPath>`;const e1=eyes,m1=mouth;ec=mc="#fff6df";faceEyes=half(e1,0)+half(two(dot(100-dx,ey))+brows(),1);mouth=half(m1,0)+half(speak(),1)}
   const ft=o.ft||c,float=o.fl===1&&!o.still,fx=ones?18:24;
   const legs=o.fl?"":["l","r"].map((s,i)=>{const x=100+(i?fx:-fx);return `<g class="m-leg ${s}" style="transform-origin:${x}px 184px">${ones?S(`M${x} 170V188`,o.lw?line:line,9)+S(`M${x} 168V188`,ft,3)+P(`M${x-13} 198C${x-14} 188 ${x-6} 185 ${x} 185S${x+14} 188 ${x+13} 198Z`,ft,line):P(`M${x-17} 196C${x-19} 182 ${x-8} 179 ${x} 179S${x+19} 182 ${x+17} 196Z`,ft)}</g>`}).join("");
-  const tp=o.tp||(body===WIDE?68:body===LOW?78:body===TALL?44:52),hw=o.hw||54,w=wearArt(L.extra,{hx:100,top:tp+5,r:Math.min(42,hw*.78),ex:o.one?100:100-dx,e2x:o.one?null:100+dx,ey,nx:100,ny:Math.min(162,(o.my||ey+22)+24),bx:100,by:136});
+  const tp=o.tp||(body===WIDE?68:body===LOW?78:body===TALL?44:52),hw=o.hw||54,w=wearArt(worn(L.extra).filter(x=>x!=="cape").join("+"),{hx:100,top:tp+5,r:Math.min(42,hw*.78),ex:o.one?100:100-dx,e2x:o.one?null:100+dx,ey,nx:100,ny:Math.min(162,(o.my||ey+22)+24),bx:100,by:136});
   const sp=[[6,62],[194,44],[0,130],[200,120],[26,18],[176,10],[10,178],[196,172]];
   const aura={glow:E(100,120,112,112,`url(#${id}a)`),sparkles:sp.map(([a,b],i)=>spark(a,b,7+i%3*3,["#ffd54a","#fff","#9fd8ff"][i%3])).join(""),flames:F("M30 208C8 170 36 160 30 126C52 146 48 100 72 88C70 120 90 110 90 72C118 96 104 114 130 122C132 94 154 92 154 70C184 110 164 132 178 150C194 140 194 122 190 114C218 158 196 188 182 208Z","#ff7a2a99"),
     petals:sp.map(([a,b],i)=>E(a,b,4,8,i%2?"#f9a8c8":"#ffd1e0",i*47)).join(""),hearts:sp.map(([a,b],i)=>F(`M${a} ${b+6}C${a-13} ${b-3} ${a-4} ${b-11} ${a} ${b-4}C${a+4} ${b-11} ${a+13} ${b-3} ${a} ${b+6}Z`,i%2?"#ff5c8a":"#ff9ab5")).join(""),bubbles:sp.map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="${5+i%3*3}" fill="#bfe8ff55" stroke="#7cc4ea" stroke-width="1.6"/>`).join("")}[L.aura]||moreAura(L.aura,sp);
-  const under_=kind==="Owl"||kind==="Skeleton";if(L.extra==="cape")w.behind=P("M66 112L16 186Q40 178 54 192Q78 182 100 192Q122 182 146 192Q160 178 184 186L134 112Z","#b8323c");
+  const under_=kind==="Owl"||kind==="Skeleton";const cape=worn(L.extra).includes("cape")?P("M66 112L16 186Q40 178 54 192Q78 182 100 192Q122 182 146 192Q160 178 184 186L134 112Z","#b8323c"):"";
   const marks=o.m?`<clipPath id="${id}c"><path d="${body}"/></clipPath><g clip-path="url(#${id}c)">${o.m}</g>`+S(body,line):"";
-  return `<svg class="real mon weird" viewBox="-20 -22 240 244" role="img" aria-label="${ones?RARE[tier]+" creature":kind}"><defs>${defs}<radialGradient id="${id}a"><stop offset=".3" stop-color="#fff2a0" stop-opacity=".85"/><stop offset="1" stop-color="#fff2a0" stop-opacity="0"/></radialGradient></defs>${glow}${aura}${E(100,209,ones?48:62,6,"#00000026")}<g class="move"><g class="m-all${float?" m-float":""}"><g transform="translate(0 ${float?4:10})">${ones?legs:""}${w.behind?`<g transform="translate(100 0) scale(${L.extra==="cape"?1:1.25} 1) translate(-100 -4)">${w.behind}</g>`:""}<g class="m-body">${o.under||""}<g${o.op?` opacity="${o.op}"`:""}>${o.bk||""}${P(body,fill,line,o.lw||3.6)}${marks}</g>${o.over||""}${o.fc||""}${under_?o.fr:""}<g class="m-head">${(o.ob||o.n)?o.n||"":""}<g class="m-ey">${faceEyes}</g>${mouth}</g>${under_?"":o.fr||""}${o.fl2||""}${w.body}${w.head}</g>${ones?"":legs}</g></g></g></svg>`;
+  return `<svg class="real mon weird" viewBox="-20 -22 240 244" role="img" aria-label="${ones?RARE[tier]+" creature":kind}"><defs>${defs}<radialGradient id="${id}a"><stop offset=".3" stop-color="#fff2a0" stop-opacity=".85"/><stop offset="1" stop-color="#fff2a0" stop-opacity="0"/></radialGradient></defs>${glow}${aura}${E(100,209,ones?48:62,6,"#00000026")}<g class="move"><g class="m-all${float?" m-float":""}"><g transform="translate(0 ${float?4:10})">${ones?legs:""}${w.behind?`<g transform="translate(100 0) scale(1.25 1) translate(-100 -4)">${w.behind}</g>`:""}${cape?`<g transform="translate(0 -4)">${cape}</g>`:""}<g class="m-body">${o.under||""}<g${o.op?` opacity="${o.op}"`:""}>${o.bk||""}${P(body,fill,line,o.lw||3.6)}${marks}</g>${o.over||""}${o.fc||""}${under_?o.fr:""}<g class="m-head">${(o.ob||o.n)?o.n||"":""}<g class="m-ey">${faceEyes}</g>${mouth}</g>${under_?"":o.fr||""}${o.fl2||""}${w.body}${w.head}</g>${ones?"":legs}</g></g></g></svg>`;
 }
 // ---- puff designs: [rarity, drawing]. k = drawing tools, h = this puff's own hue, c(s,l,turn) = a color from it ----
 const PUFFS=(()=>{
